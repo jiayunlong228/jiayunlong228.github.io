@@ -1,0 +1,2728 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="贾云龙的博客">
+      
+      
+        <meta name="author" content="贾云龙">
+      
+      
+        <link rel="canonical" href="https://jiayunlong228.github.io/product/hte-feature-engineering/">
+      
+      
+        <link rel="prev" href="../hte-introduction/">
+      
+      
+        <link rel="next" href="../data-plugin-journey/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>AB实验进阶（四）: 因果树与特征工程 - Yunlong's blog</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.7/katex.min.css">
+    
+      <link rel="stylesheet" href="../../mkdocs/css/no-footer.css">
+    
+      <link rel="stylesheet" href="../../mkdocs/css/unordered-list-symbols.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="Yunlong&#39;s blog" class="md-header__button md-logo" aria-label="Yunlong's blog" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Yunlong's blog
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              AB实验进阶（四）: 因果树与特征工程
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="orange"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jiayunlong228/jiayunlong228.github.io" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jiayunlong228.github.io
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../industry/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  行业观察
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../ai_exploration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  AI 探索
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  产品思考
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../programming/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  编程思想
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../life/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  生活记录
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Yunlong&#39;s blog" class="md-nav__button md-logo" aria-label="Yunlong's blog" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Yunlong's blog
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jiayunlong228/jiayunlong228.github.io" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jiayunlong228.github.io
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../industry/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    行业观察
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    行业观察
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../ai_exploration/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI 探索
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AI 探索
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../ai_exploration/memory/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory 项目调研
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Memory 项目调研
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/memory-projects-relationship/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    五者关系与选型
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/codex-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex Memory 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/akitaonrails-ai-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ai-memory 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/mem0ai-mem0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mem0 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/mempalace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MemPalace 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/tencentdb-agent-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TencentDB-Agent-Memory 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/agent-common-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent 常用概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/ai-onchain-monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用 AI 搭建链上监控系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/harness-engineering-presentation-script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Harness Engineering 分享
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/hermes-agent-research/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hermes Agent 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/hermes-agent-cloud-server-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hermes Agent 云服务器配置
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    产品思考
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    产品思考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../ab_testing/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A/B 实验方法论
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    A/B 实验方法论
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ab_testing/background-and-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    背景和操作流程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ab_testing/data-and-theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据处理流程与理论背景
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ab_testing/result-interpretation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    如何解读实验结果
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ab-testing-causality-and-correlation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A/B 实验中的相关与因果
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cuped-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（一）: CUPED
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sequential-testing-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（二）: 序贯检验
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hte-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（三）: 异质性分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（四）: 因果树与特征工程
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（四）: 因果树与特征工程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、概览：人负责“造词”，模型负责“造句”
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、因果树是怎么自动挑选和组合特征的？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、因果树是怎么自动挑选和组合特征的？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 输入数据的标准形态：一人一行、三类核心字段
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 第一步：遍历候选特征与阈值，找“最能拉开增量差距”的第一刀
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 第二步：在子群内部独立往下切，自然长出“非对称特征组合”
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、从单棵因果树到因果森林：为什么要集成，又该如何落地？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、既然模型会自动组合，为什么还必须做特征工程？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、既然模型会自动组合，为什么还必须做特征工程？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 比例与密度关系：不要让树用几十刀去逼近一个简单除法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 状态变化与近期趋势：静态截面分不开“正在滑坡”与“正在成长”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 事件的先后顺序：汇总计数看不见“受挫后的即时反应”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-cuped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 跨篇辨析：异质性选特征，与 CUPED 选协变量有什么不同？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、如何搭建可复用的“实验前用户特征库”与口径规范
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、如何搭建可复用的“实验前用户特征库”与口径规范">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 八个通用特征维度（以关卡/互动产品为例）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 极易翻车的工程细节：训练口径与线上配置口径必须严丝合缝
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、候选特征是不是越多越好？六类必须剔除的“问题特征”
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、迈向自动化：人机协同的特征构建与分群验证流水线
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-plugin-journey/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    从 Text2SQL 到取数插件
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../programming/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    编程思想
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    编程思想
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../code_share/create_new_blog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    基于 MkDocs 构建博客
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../life/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    生活记录
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    生活记录
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../life/coffee-records/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    咖啡记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、概览：人负责“造词”，模型负责“造句”
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、因果树是怎么自动挑选和组合特征的？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、因果树是怎么自动挑选和组合特征的？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 输入数据的标准形态：一人一行、三类核心字段
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 第一步：遍历候选特征与阈值，找“最能拉开增量差距”的第一刀
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 第二步：在子群内部独立往下切，自然长出“非对称特征组合”
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、从单棵因果树到因果森林：为什么要集成，又该如何落地？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、既然模型会自动组合，为什么还必须做特征工程？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、既然模型会自动组合，为什么还必须做特征工程？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 比例与密度关系：不要让树用几十刀去逼近一个简单除法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 状态变化与近期趋势：静态截面分不开“正在滑坡”与“正在成长”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 事件的先后顺序：汇总计数看不见“受挫后的即时反应”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-cuped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 跨篇辨析：异质性选特征，与 CUPED 选协变量有什么不同？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、如何搭建可复用的“实验前用户特征库”与口径规范
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、如何搭建可复用的“实验前用户特征库”与口径规范">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 八个通用特征维度（以关卡/互动产品为例）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 极易翻车的工程细节：训练口径与线上配置口径必须严丝合缝
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、候选特征是不是越多越好？六类必须剔除的“问题特征”
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、迈向自动化：人机协同的特征构建与分群验证流水线
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/jiayunlong228/jiayunlong228.github.io/edit/main/docs/product/hte-feature-engineering.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="_1">异质性分析进阶：因果树与因果森林如何选特征、做组合<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>最后更新：2026-12-22 · 建议配合上一篇 <a href="../hte-introduction/">《突破 A/B 实验的“平均值陷阱”：异质性分析（HTE）方法与落地思路》</a> 阅读</p>
+</blockquote>
+<h2 id="_2">一、概览：人负责“造词”，模型负责“造句”<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>在上一篇 <a href="../hte-introduction/">异质性分析方法与落地思路</a> 中，我们介绍了一套非常实用的组合打法：<strong>先用因果森林在高维特征里探测增量信号，再用浅层策略树提炼成 2～4 条白盒配置规则，最后在独立验证集和线上复测中确认净收益。</strong></p>
+<p>真正动手准备数据时，几乎所有人都会遇到两个实操疑问：</p>
+<ol>
+<li><strong>我需要提前把“低胜率 + 高提示次数 + 核心活跃”这类交叉组合特征手工枚举出来喂给模型吗？</strong></li>
+<li><strong>既然因果树和因果森林能自动挑特征、找切分阈值，那分析师是不是把原始数据表直接扔给模型就行了，为什么还要做特征工程？</strong></li>
+</ol>
+<p>可以用一个很直观的比喻来划清人和模型的分工边界：<strong>特征工程负责“造词”，树模型负责“造句”。</strong></p>
+<ul>
+<li>模型不会自己去原始行为流水里理解什么叫“胜率滑坡”、什么叫“失败后立刻退出的挫败感”——这些具有明确业务语义的“词”，必须由分析师或特征流水线提前构造好。</li>
+<li>一旦你提供了“历史胜率”“日均提示次数”“日均局数”这些基础词汇，<strong>先看哪个特征、阈值卡在 65% 还是 50%、哪几个条件应该搭配在一起</strong>，模型完全可以从训练数据中自动搜索组合，不需要人工穷举。</li>
+</ul>
+<p>可以先用一张图看清从原始行为到候选分群规则的完整协作链路：</p>
+<pre class="mermaid"><code>flowchart LR
+    Raw["实验前原始事件流水&lt;br/&gt;对局、胜负、耗时、提示、付费"] --&gt; FE["特征工程（人 / 标准流水线）&lt;br/&gt;提炼基础量、比率、近期趋势与序列状态"]
+    FE --&gt; Model["因果树 / 因果森林（模型自动完成）&lt;br/&gt;筛选敏感特征、搜索切分阈值、组合多维条件"]
+    Model --&gt; Rule["浅层策略树 + 独立验证集&lt;br/&gt;固化可执行白盒规则 &amp; 校验策略净收益"]</code></pre>
+<p>把三个核心环节的职责放在一起对比，边界就非常清楚了：</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>主要由谁完成</th>
+<th>关卡难度实验中的具体体现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>特征构建</strong></td>
+<td>分析师或自动化特征库</td>
+<td>从实验前历史流水中算出胜率、日均局数、日均提示次数、近期胜率变化</td>
+</tr>
+<tr>
+<td><strong>特征筛选</strong></td>
+<td>因果树 / 因果森林</td>
+<td>在几十个候选特征里，识别出“历史胜率”和“提示次数”最能拉开实验增量差距</td>
+</tr>
+<tr>
+<td><strong>阈值与组合学习</strong></td>
+<td>因果树 / 浅层策略树</td>
+<td>自动长出“历史胜率 <code>&lt; 65%</code> 且日均提示 <code>≥ 3 次</code>”这条候选分群规则</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：本文继续沿用上一篇的“降低关卡难度 A/B 实验”作为贯穿教学示例。文中所有数据、切分阈值与规则均为便于理解分析思路的构造示例，不可直接用作线上业务配置。</p>
+</blockquote>
+<hr />
+<h2 id="_3">二、因果树是怎么自动挑选和组合特征的？<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>先看单棵<strong>因果树（Causal Tree）</strong>的内部工作逻辑。搞懂了一棵树是怎么切分的，因果森林的特征组合方式也就自然通透了。</p>
+<h3 id="1">1. 输入数据的标准形态：一人一行、三类核心字段<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
+<p>对于按用户独立随机分流的实验（A 组保持原难度，B 组降低难度，主指标为 D7 留存），喂给模型的底表是一张“一人一行”的用户级宽表，包含三块信息：</p>
+<ul>
+<li><strong>实验前候选特征 <code>X</code></strong>：例如历史胜率、日均局数、日均提示次数、平均通关耗时、平均错误次数、连败次数、历史活跃天数、安装天数等。</li>
+<li><strong>实验分组 <code>T</code></strong>：对照组 A 记为 <code>0</code>，实验组 B 记为 <code>1</code>。</li>
+<li><strong>目标结果 <code>Y</code></strong>：入组激活后第 7 天留存记为 <code>1</code>，未留存记为 <code>0</code>（所有纳入样本的用户均需走完完整 7 天成熟窗口）。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>用户标识（不入模）</th>
+<th style="text-align: right;">历史胜率</th>
+<th style="text-align: right;">日均局数</th>
+<th style="text-align: right;">日均提示次数</th>
+<th style="text-align: right;">平均错误次数</th>
+<th style="text-align: center;">…</th>
+<th style="text-align: center;">实验分组 T</th>
+<th style="text-align: center;">D7 留存 Y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: center;">…</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td>U2</td>
+<td style="text-align: right;">35%</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: center;">…</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>U3</td>
+<td style="text-align: right;">85%</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: center;">…</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td>U4</td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">…</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table>
+<p>注意一个细节：<code>user_id</code>、<code>device_id</code> 等唯一标识只用来做表关联、去重以及划分训练集与验证集，<strong>建模时必须从候选特征列里剔除</strong>。</p>
+<h3 id="2">2. 第一步：遍历候选特征与阈值，找“最能拉开增量差距”的第一刀<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
+<p>拿到候选特征后，因果树会逐一尝试不同的“特征 + 切分阈值”，每次把用户切成左右两群，分别算出两群人内部 B 组相对 A 组的留存增量，再看哪一刀能让左右两边的实验效果分化得最彻底：</p>
+<table>
+<thead>
+<tr>
+<th>模型尝试的候选切分条件</th>
+<th style="text-align: right;">满足条件人群的实验增量</th>
+<th style="text-align: right;">其余人群的实验增量</th>
+<th style="text-align: right;">两侧增量差距（绝对值）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>历史胜率 <code>&lt; 30%</code></td>
+<td style="text-align: right;">+3.0 pp</td>
+<td style="text-align: right;">−0.5 pp</td>
+<td style="text-align: right;">3.5 pp</td>
+</tr>
+<tr>
+<td>历史胜率 <code>&lt; 50%</code></td>
+<td style="text-align: right;">+3.5 pp</td>
+<td style="text-align: right;">−1.0 pp</td>
+<td style="text-align: right;">4.5 pp</td>
+</tr>
+<tr>
+<td><strong>历史胜率 <code>&lt; 65%</code></strong></td>
+<td style="text-align: right;"><strong>+3.0 pp</strong></td>
+<td style="text-align: right;"><strong>−2.0 pp</strong></td>
+<td style="text-align: right;"><strong>5.0 pp（分化最明显）</strong></td>
+</tr>
+<tr>
+<td>日均局数 <code>&lt; 5</code></td>
+<td style="text-align: right;">+1.0 pp</td>
+<td style="text-align: right;">−0.5 pp</td>
+<td style="text-align: right;">1.5 pp</td>
+</tr>
+<tr>
+<td>日均提示次数 <code>&lt; 3</code></td>
+<td style="text-align: right;">−1.5 pp</td>
+<td style="text-align: right;">+2.0 pp</td>
+<td style="text-align: right;">3.5 pp</td>
+</tr>
+<tr>
+<td>历史活跃天数 <code>&lt; 7</code></td>
+<td style="text-align: right;">+0.5 pp</td>
+<td style="text-align: right;">−0.3 pp</td>
+<td style="text-align: right;">0.8 pp</td>
+</tr>
+</tbody>
+</table>
+<p>在这个示意表里，按 <code>历史胜率 &lt; 65%</code> 切开时，低胜率侧收益 <code>+3.0 pp</code>，高胜率侧受损 <code>−2.0 pp</code>，两边增量拉开了 <code>5.0 个百分点</code> 的差距。</p>
+<p>真实算法在打分选切分点时，除了看两侧增量差距够不够大，还会同时权衡<strong>切开后两边的人群规模是否太小、A/B 两组样本是否充足、效应估计的方差是否稳定</strong>——这样可以防止模型为了追求极端的表面差值，切出一个只有几十个人的偶然噪点分支。综合评估后，模型把 <code>历史胜率 &lt; 65%</code> 选作根节点的第一刀。</p>
+<h3 id="3">3. 第二步：在子群内部独立往下切，自然长出“非对称特征组合”<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
+<p>切完第一刀后，模型会在左边的“低胜率人群”和右边的“高胜率人群”内部，各自独立地重复刚才的搜索过程，直到继续细分不再带来稳定的增量差异或触达预设的树深上限：</p>
+<pre class="mermaid"><code>flowchart TD
+    Root["全部实验用户&lt;br/&gt;大盘增量 0.0 pp"] --&gt; L["历史胜率 &lt; 65%&lt;br/&gt;实验增量 +3.0 pp"]
+    Root --&gt; R["历史胜率 ≥ 65%&lt;br/&gt;实验增量 −2.0 pp"]
+    L --&gt; L1["日均提示次数 ≥ 3&lt;br/&gt;实验增量 +5.0 pp&lt;br/&gt;（人群 1：解题吃力且高频求助）"]
+    L --&gt; L2["日均提示次数 &lt; 3&lt;br/&gt;实验增量 +1.0 pp&lt;br/&gt;（人群 2：胜率偏低但较少求助）"]
+    R --&gt; R1["日均游戏局数 ≥ 8&lt;br/&gt;实验增量 −4.0 pp&lt;br/&gt;（人群 3：高水平重度核心玩家）"]
+    R --&gt; R2["日均游戏局数 &lt; 8&lt;br/&gt;实验增量 0.0 pp&lt;br/&gt;（人群 4：高水平轻度休闲玩家）"]</code></pre>
+<p>仔细看这棵两层小树，能读出树模型在特征组合上的两个核心优势：</p>
+<ol>
+<li><strong>从根走到叶子的整条路径，就是自动生成的特征组合规则</strong>：分析师自始至终只输入了单维度特征，没有手工构造任何交叉字段；但顺着根节点走到左下角叶节点，模型自动拼出了 <code>历史胜率 &lt; 65% 且 日均提示次数 ≥ 3</code>（增量 <code>+5.0 pp</code>）这条联合条件。</li>
+<li><strong>比人工拉交叉表更灵活的“非对称交互”</strong>：同样是第二层切分，左半边低胜率人群启用了<strong>“日均提示次数”</strong>（区分谁在苦苦挣扎求助），而右半边高胜率人群却启用了<strong>“日均游戏局数”</strong>（区分谁是重度核心老手、一旦降难度最容易觉得无聊而流失）。人工做二维交叉表时往往习惯拉对称的网格，而树模型允许同一个特征只在特定子群里发挥作用。</li>
+</ol>
+<hr />
+<h2 id="_4">三、从单棵因果树到因果森林：为什么要集成，又该如何落地？<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>既然单棵因果树就能自动挑特征、拼规则，为什么实际探索时我们更推荐先跑<strong>因果森林（Causal Forest）</strong>？</p>
+<p>原因在于单棵树采用的是“自顶向下贪心切分”——<strong>一步变，步步变</strong>。如果换一批抽样数据，根节点处“历史胜率 <code>&lt; 65%</code>”和“平均错误次数 <code>≥ 5</code>”的得分咬得很紧，第一刀一旦换成了错误次数，下面第二层、第三层长出来的特征组合路径可能就会大变样。</p>
+<p>因果森林通过“群体智慧”解决了单棵树对样本波动敏感的问题：它会训练几百上千棵因果树，每棵树只抽取一部分训练样本，并且在每次分裂时只随机考察一部分候选特征，迫使不同的树从不同视角去刻画人群差异：</p>
+<div class="language-text highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">Text Only</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
+<span class="normal">2</span>
+<span class="normal">3</span>
+<span class="normal">4</span>
+<span class="normal">5</span>
+<span class="normal">6</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-1">因果树 1     ：历史胜率 → 日均提示次数 → 历史活跃天数
+</span><span id="__span-0-2">因果树 2     ：平均错误次数 → 平均通关时间 → 历史胜率
+</span><span id="__span-0-3">因果树 3     ：日均游戏局数 → 安装天数 → 连续失败次数
+</span><span id="__span-0-4">因果树 4     ：日均提示次数 → 连续失败次数 → 日均时长
+</span><span id="__span-0-5">……
+</span><span id="__span-0-6">因果树 1000  ：历史活跃天数 → 历史胜率 → 日均提示次数
+</span></code></pre></div></td></tr></table></div>
+<p>当我们要评估某类用户的实验效果时，每棵树都会按自己的路径找到一批与他特征相似的历史邻近用户，因果森林综合所有树的局部信息，给出一个稳定得多的条件增量预测值。</p>
+<p>把两者的特点以及它们与<strong>策略树（Policy Tree）</strong>的分工放在一起看，就能理解为什么实战中往往把它们串起来用：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>单棵因果树</th>
+<th>因果森林</th>
+<th>浅层策略树（落地层）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>是否需要人工提供候选特征</strong></td>
+<td>需要</td>
+<td>需要</td>
+<td>需要</td>
+</tr>
+<tr>
+<td><strong>自动选特征、找阈值与组合</strong></td>
+<td>支持，但视野受限于单条路径</td>
+<td><strong>极强</strong>，能捕捉平滑、高维、非线性交互</td>
+<td>支持，限制在固定浅层深度内</td>
+</tr>
+<tr>
+<td><strong>结果对样本波动的稳定性</strong></td>
+<td>较敏感，换样本结构易变</td>
+<td><strong>高</strong>，多棵树平均降低了方差</td>
+<td>依赖上游森林估计，结构受深度约束</td>
+</tr>
+<tr>
+<td><strong>直接可读性与线上配置难度</strong></td>
+<td>极高，天然是白盒路径</td>
+<td><strong>较低</strong>，几百棵树无法直接写成配置条件</td>
+<td><strong>极高</strong>，直接对应 2～4 条 <code>IF-THEN</code> 规则</td>
+</tr>
+<tr>
+<td><strong>核心解决的问题</strong></td>
+<td>找实验增量差异大的子群</td>
+<td>稳健估计各类特征组合下的预期增量</td>
+<td><strong>在规则复杂度约束下最大化整体策略收益</strong></td>
+</tr>
+</tbody>
+</table>
+<p>这里值得专门点明一句：<strong>因果树/因果森林与策略树的目标并不完全相同。</strong> 前者解决的是“增量估计问题”（尽量准确算出每类人涨多少、跌多少，哪怕某两群人分别是 <code>+5 pp</code> 和 <code>+2 pp</code> 也会努力把它们分开）；而策略树解决的是“动作分配问题”（既然 <code>+5 pp</code> 和 <code>+2 pp</code> 都应该发 B 方案，策略树就不会浪费一刀去切分它们，而是把宝贵的分支留给真正需要切换 A/B 动作的边界）。</p>
+<hr />
+<h2 id="_5">四、既然模型会自动组合，为什么还必须做特征工程？<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p>这是实操中最容易踩空的地方：很多人以为树模型是万能特征组合器，把几张基础计数表拼起来就往模型里塞，结果什么稳定异质性都没跑出来。</p>
+<p>树模型只擅长做一件事——<strong>在已经算好的数值列上“横着或竖着切一刀”（轴平行切分）</strong>。有三类至关重要的业务信息，如果不提前通过特征工程喂进去，树模型要么很难学出来，要么根本看不见：</p>
+<h3 id="1_1">1. 比例与密度关系：不要让树用几十刀去逼近一个简单除法<a class="headerlink" href="#1_1" title="Permanent link">&para;</a></h3>
+<p>假设你只给模型喂了 <code>历史胜利局数</code> 和 <code>历史总对局数</code> 两个原始计数字段，却没有算 <code>历史胜率</code>。</p>
+<p>在二维平面上，“胜率低于 65%”是一条斜线；而决策树每一刀只能按“总对局数 <code>&lt; X</code>”或“胜利局数 <code>&lt; Y</code>”切出横平竖直的矩形块。为了让一堆矩形阶梯去近似一条斜线，树不得不连续切很多层，每切一层样本就被打碎一次，还没逼近真实边界就已经因为样本不足而停止分裂了。</p>
+<p>直接算好 <code>历史胜率 = 胜利局数 / 总对局数</code> 喂给模型，它只需要在 <code>65%</code> 处干净利落地切一刀。</p>
+<blockquote>
+<p><strong>配套细节：给比率特征同时保留“分母（有效样本量）”。</strong><br />
+刚玩了 1 局且赢了的用户（<code>1/1</code>），和玩了 100 局全赢的老手（<code>100/100</code>），表面胜率都是 <code>100%</code>，但前者含有极大的偶然性。把 <code>历史胜率</code> 和 <code>历史对局数</code> 同时放进特征集，模型才能学会“对局数达到一定门槛且高胜率的用户，才真正反感降难度”这类稳健组合。</p>
+</blockquote>
+<h3 id="2_1">2. 状态变化与近期趋势：静态截面分不开“正在滑坡”与“正在成长”<a class="headerlink" href="#2_1" title="Permanent link">&para;</a></h3>
+<p>很多时候，决定用户对实验方案反应的不是他的静态平均水平，而是他<strong>最近正处于什么变化轨迹上</strong>。</p>
+<p>看下面三位用户（两个 7 日窗口均严格位于实验开始前，且互不重叠）：</p>
+<table>
+<thead>
+<tr>
+<th>用户</th>
+<th style="text-align: right;">实验前第 8～14 天胜率</th>
+<th style="text-align: right;">实验前最近 1～7 天胜率</th>
+<th style="text-align: right;">近期胜率趋势（近 7 天 − 前 7 天）</th>
+<th>背后的真实体验状态猜想</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用户 A</td>
+<td style="text-align: right;">80%</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;"><strong>−30 pp</strong></td>
+<td>推进到高难章节后频繁卡关，正处于强烈挫败期</td>
+</tr>
+<tr>
+<td>用户 B</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;"><strong>+30 pp</strong></td>
+<td>刚摸清规则快速上手，正处于强烈的成就感上升期</td>
+</tr>
+<tr>
+<td>用户 C</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;"><strong>0 pp</strong></td>
+<td>长期处于稳定的中等胜率舒适区</td>
+</tr>
+</tbody>
+</table>
+<p>如果你只向模型提供 <code>最近 7 天胜率</code> 这一个特征，三位用户的输入值全都是 <code>50%</code>，任何模型都不可能把他们区分开。只有当你主动构造出相邻前置窗口的对比特征（如 <code>近期胜率变化量</code>），模型才有机会验证“近期胜率大幅滑坡的用户，降低难度后留存提升最明显”这一深层机制。</p>
+<h3 id="3_1">3. 事件的先后顺序：汇总计数看不见“受挫后的即时反应”<a class="headerlink" href="#3_1" title="Permanent link">&para;</a></h3>
+<p>同样是在实验前输了 5 局、退出了 5 次应用：
+- 玩家甲每次都是在<strong>输掉对局后的 10 秒内直接杀进程退出</strong>（典型的受挫流失信号）；
+- 玩家乙每次输掉后都会<strong>立刻点重试直到通关</strong>，5 次退出都发生在正常通关休息时（典型的抗压挑战型玩家）。</p>
+<p>一旦把明细流水简单聚合成 <code>总失败次数 = 5</code> 和 <code>总退出次数 = 5</code>，事件之间的先后连接关系就彻底丢失了。像 <code>失败后立即退出率</code>、<code>失败后重试率</code>、<code>历史最长连败局数</code> 这类依赖行为序列的特征，必须在事件明细层先按时间排序提取，再汇总到用户宽表。</p>
+<h3 id="4-cuped">4. 跨篇辨析：异质性选特征，与 CUPED 选协变量有什么不同？<a class="headerlink" href="#4-cuped" title="Permanent link">&para;</a></h3>
+<p>结合前文 <a href="../cuped-introduction/">《CUPED 理论与应用介绍》</a> 对比一下，能避免一个很隐蔽的惯性思维：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>CUPED 选实验前协变量</th>
+<th>异质性分析（因果树 / 因果森林）选候选特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>核心筛选标准</strong></td>
+<td><strong>谁与实验期目标指标 <span class="arithmatex">\(Y\)</span> 的相关性最高</strong></td>
+<td><strong>谁最能反映用户对本次改动的敏感度与痛点差异</strong></td>
+</tr>
+<tr>
+<td><strong>最强特征通常是谁</strong></td>
+<td>目标指标在实验前的同口径历史值（如用历史留存/历史时长降噪）</td>
+<td>贴合改动作用机制的状态指标（如难度实验看胜率趋势、求助频次、连败退出率）</td>
+</tr>
+<tr>
+<td><strong>弱基线特征的价值</strong></td>
+<td>与 <span class="arithmatex">\(Y\)</span> 相关性低则几乎无降噪收益，可直接舍弃</td>
+<td>哪怕某个特征对基线留存预测力一般，只要它能精准切开正负反应人群，就是核心特征</td>
+</tr>
+</tbody>
+</table>
+<p>简单总结成一张<strong>“人算 vs 模型搜”的操作清单</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>你想探索的业务猜想</th>
+<th>哪些交给特征工程提前算好</th>
+<th>哪些留给树模型自动搜索</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>胜率低且频繁用提示的人是否更受益？</td>
+<td>分别算好 <code>历史胜率</code> 和 <code>局均/日均提示次数</code></td>
+<td>胜率卡多少、提示卡多少、两者要不要同时成立</td>
+</tr>
+<tr>
+<td>输局后习惯放弃的人是否更需要降难度？</td>
+<td>从时序事件里提前算好 <code>失败后退出率</code> / <code>重试率</code></td>
+<td>该比率在哪个群体里生效及具体阈值</td>
+</tr>
+<tr>
+<td>近期卡关受挫的人是否比稳定低胜率的人更敏感？</td>
+<td>提前算好前后两个历史窗口的 <code>胜率变化差值</code></td>
+<td>滑坡幅度达到多少时开始切换方案</td>
+</tr>
+<tr>
+<td>同样高胜率，新玩家和百局老手反应是否一致？</td>
+<td>同时提供 <code>历史胜率</code> 与 <code>历史有效对局数</code></td>
+<td>有效局数门槛与胜率阈值的联合边界</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_6">五、如何搭建可复用的“实验前用户特征库”与口径规范<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p>如果希望把异质性分析变成团队的常规能力，而不是每次实验结束临时写几百行一次性 SQL 凑字段，最划算的投入是沉淀一套<strong>可跨实验复用的实验前用户特征宽表</strong>。</p>
+<h3 id="1_2">1. 八个通用特征维度（以关卡/互动产品为例）<a class="headerlink" href="#1_2" title="Permanent link">&para;</a></h3>
+<p>无论是游戏产品还是内容、工具类应用，都可以围绕“用户是谁、处于什么阶段、能力与偏好如何、在哪里受挫、对商业化怎么反应”建立八大类特征池：</p>
+<table>
+<thead>
+<tr>
+<th>特征维度</th>
+<th>基础统计字段</th>
+<th>高价值衍生特征（建议提前构造）</th>
+<th>反映的潜在人群差异</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>基础属性</strong></td>
+<td>国家、平台、渠道、机型</td>
+<td>设备性能分档、核心市场分层</td>
+<td>来源质量与硬件体验边界</td>
+</tr>
+<tr>
+<td><strong>生命周期</strong></td>
+<td>注册/安装天数、累计活跃天数</td>
+<td>历史活跃率、距上次活跃间隔天数</td>
+<td>新老阶段与留存黏性底盘</td>
+</tr>
+<tr>
+<td><strong>能力与熟练度</strong></td>
+<td>成功次数、失败次数、失误数</td>
+<td>历史胜率、局均失误数、零失误通关率</td>
+<td>核心任务掌控力</td>
+</tr>
+<tr>
+<td><strong>活跃与投入度</strong></td>
+<td>对局/会话次数、总停留时长</td>
+<td>活跃日均局数、单次平均时长</td>
+<td>参与深度与重度核心程度</td>
+</tr>
+<tr>
+<td><strong>内容/难度偏好</strong></td>
+<td>各模式或各难度参与次数</td>
+<td>高难模式占比、主动选择难度均值</td>
+<td>追求挑战还是追求轻松消遣</td>
+</tr>
+<tr>
+<td><strong>受挫与阻力信号</strong></td>
+<td>失败次数、中途放弃/退出次数</td>
+<td>最大连败次数、失败后立即退出率、重试率</td>
+<td>遇到困难时的抗压与流失倾向</td>
+</tr>
+<tr>
+<td><strong>辅助机制依赖</strong></td>
+<td>提示使用次数、撤回/道具次数</td>
+<td>局均提示次数、使用辅助的对局占比</td>
+<td>对外部降低门槛工具的依赖度</td>
+</tr>
+<tr>
+<td><strong>商业化敏感度</strong></td>
+<td>广告观看次数、历史付费金额</td>
+<td>激励广告接受率、内购付费层级、去广告状态</td>
+<td>广告耐受度与付费意愿边界</td>
+</tr>
+</tbody>
+</table>
+<p>对于核心状态特征（如胜率、活跃时长、提示依赖度），可以按实验前完整自然日适度补充<strong>短期（近 1～3 天）、中期（近 7～14 天）、长期（近 30 天）以及近期变化趋势（近 7 天减前 7 天）</strong>。选择窗口以贴合产品实际使用频率为准，不需要机械地把每个基础字段都乘上五六个时间窗口。</p>
+<h3 id="2_2">2. 极易翻车的工程细节：训练口径与线上配置口径必须严丝合缝<a class="headerlink" href="#2_2" title="Permanent link">&para;</a></h3>
+<p>在把模型发现的规则推向线上复测时，有一个比算法本身更致命的工程隐患——<strong>同名特征的口径不一致</strong>。</p>
+<p>看一个非常真实的例子：模型在离线训练数据上学出了一条规则“<strong>最近 7 天日均提示次数 <code>≥ 3 次</code></strong> 的用户下发低难度 B”。假设某位用户在实验前 7 天里一共上线活跃了 2 天，累计使用了 14 次提示：</p>
+<table>
+<thead>
+<tr>
+<th>口径定义方式</th>
+<th>计算过程</th>
+<th style="text-align: right;">算出的特征值</th>
+<th style="text-align: center;">是否命中“日均提示 ≥ 3 次”</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>口径一：按<strong>全部自然日</strong>平均</td>
+<td><code>14 次 ÷ 7 天</code></td>
+<td style="text-align: right;">2 次/天</td>
+<td style="text-align: center;"><strong>不命中（发 A）</strong></td>
+</tr>
+<tr>
+<td>口径二：只按<strong>有活跃的自然日</strong>平均</td>
+<td><code>14 次 ÷ 2 活跃天</code></td>
+<td style="text-align: right;">7 次/天</td>
+<td style="text-align: center;"><strong>命中（发 B）</strong></td>
+</tr>
+</tbody>
+</table>
+<p>如果分析师离线建宽表时用的是“按活跃日平均”，而客户端或服务端工程师写线上分流逻辑时理解成了“除以 7 个自然日”，那么线上实际拿到 B 方案的人群和离线验证的人群就会严重错位，预期收益自然无法复现。</p>
+<p>因此，特征库里的每一个字段都必须固定并记录四项元数据：</p>
+<ol>
+<li><strong>严格的时间截止线</strong>：只使用 <code>min(分流时间, 首次激活/可能受实验影响时间)</code> 之前、且在真实下发那一刻线上系统已经能同步读取到的数据。</li>
+<li><strong>明确的分子与分母定义</strong>：写清统计窗口是自然日还是活跃日、按对局平均还是按会话平均。</li>
+<li><strong>配对的有效样本量字段</strong>：对所有比率类特征保留分母计数（如胜率配对有效局数）。</li>
+<li><strong>区分“真实为 0”与“无样本缺失”</strong>：这一点和 CUPED 常见处理不同——如果一个用户实验前 1 局都没玩过，他的历史胜率<strong>应当记为缺失（<code>NULL</code>）或单独打上“无历史对局”标签</strong>，绝对不能直接填成 <code>0%</code>！否则模型会把“还没玩过的新手”和“玩了 10 局全输的极度受挫玩家（真实胜率 <code>0%</code>）”混为一谈。</li>
+</ol>
+<hr />
+<h2 id="_7">六、候选特征是不是越多越好？六类必须剔除的“问题特征”<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>既然因果森林具备自动挑选特征的能力，能不能干脆把数仓用户画像表里的两三百个字段一股脑全丢进去？</p>
+<p><strong>非常不建议这样做。</strong> 因果森林每棵树在分裂时都会随机抽取一部分候选特征考察；如果塞进大量毫无业务关联的噪声字段或高度重复的冗余列，真正有效的信号特征被抽中的概率就会被稀释，树不仅跑得慢，还更容易在被切碎的小样本里抓到虚假的巧合规律。</p>
+<p>入模前做一次特征体检，重点剔除以下六类问题字段：</p>
+<table>
+<thead>
+<tr>
+<th>问题特征类别</th>
+<th>典型示例</th>
+<th>为什么必须剔除或改造</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 实验后特征</strong></td>
+<td>实验期内的胜率、实验期时长、是否通关第 5 关</td>
+<td>自身已被实验改动污染，直接引入处理后选择偏差，因果结论失效</td>
+</tr>
+<tr>
+<td><strong>2. 目标泄漏特征</strong></td>
+<td>用实验期活跃天数或 D7 当天事件预测 D7 留存</td>
+<td>变相偷看了答案，离线表现虚高，毫无实际预测意义</td>
+</tr>
+<tr>
+<td><strong>3. 个体唯一标识</strong></td>
+<td><code>user_id</code>、<code>device_id</code>、精确到秒的注册时间戳</td>
+<td>模型会变相“死记硬背”个体样本，完全无法泛化到新用户</td>
+</tr>
+<tr>
+<td><strong>4. 高度等价冗余列</strong></td>
+<td>同时放胜率、败率、胜负比，或同一指标的十几种近似窗口</td>
+<td>分散特征重要性，让树结构变得琐碎且难以向业务解释</td>
+</tr>
+<tr>
+<td><strong>5. 极度稀疏特征</strong></td>
+<td>仅千分之几用户触发过的冷门活动或报错标签</td>
+<td>切出的子节点每组只有几十人，增量估计方差极大、极不稳定</td>
+</tr>
+<tr>
+<td><strong>6. 下发时不可得特征</strong></td>
+<td>T+1 离线归因后才回填的渠道标签、延迟上报字段</td>
+<td>离线能算出来，但用户实时进场需要决定发 A 还是 B 时根本拿不到</td>
+</tr>
+</tbody>
+</table>
+<p><strong>实操起步规模建议</strong>：没有放之四海皆准的固定数字，取决于实验样本量与业务复杂度。样本量有限（如每组几千到一两万）时，先围绕最核心的业务机制精选 <strong>10～20 个高质量特征</strong>最稳妥；常规中大型实验，第一版特征池控制在 <strong>30～60 个业务含义清晰、线上实时可取的特征</strong>通常就已经非常够用。</p>
+<p>同时要守住验证集纪律：如果你看完验证集表现不理想，又回头去增删特征、改窗口、调模型，原来的验证集就已经参与了特征筛选，最终定稿规则必须用新的独立数据或新一轮线上实验确认。</p>
+<hr />
+<h2 id="_8">七、迈向自动化：人机协同的特征构建与分群验证流水线<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<p>在 <a href="../data-plugin-journey/">《从 Text2SQL 到取数插件》</a> 那篇实践回顾里提到过一个体会：当底层数据口径、边界约束和验证规则被清晰地结构化之后，原本重度依赖人工编写脚本的分析过程，就可以沉淀成稳定可靠的工作流。</p>
+<p>异质性分析的特征工程与建模也是完全一样的演进路径。一旦团队建好了标准化的“实验前特征口径库”，日常实验的异质性排查就可以串成一条自动化流水线：</p>
+<pre class="mermaid"><code>flowchart TD
+    In["输入：实验 ID、主指标与护栏指标"] --&gt; Check["1. 分流与基线自动体检&lt;br/&gt;排查 SRM、跨组污染与前置特征偏倚"]
+    Check --&gt; Build["2. 按特征截止时间自动构建宽表&lt;br/&gt;抽取基础量 + 比率特征 + 前后窗口趋势特征"]
+    Build --&gt; Clean["3. 特征质量过滤与样本隔离&lt;br/&gt;剔除泄漏/高稀疏字段，按随机单元 60/40 切分"]
+    Clean --&gt; Train["4. 训练集探索与规则提炼&lt;br/&gt;因果森林探测异质性 → 浅层策略树锁定候选规则与阈值"]
+    Train --&gt; Val["5. 独立验证集盲测&lt;br/&gt;核验人群效应差置信区间、护栏表现与相对最优全量方案净收益"]
+    Val --&gt; Out["输出：结构化决策报告与线上复测实验方案"]</code></pre>
+<p>在这套人机协同的工作流里，<strong>哪些事可以彻底交给程序自动化，哪些事始终需要分析师与产品经理做主</strong>，有一条非常清晰的界线：</p>
+<table>
+<thead>
+<tr>
+<th>可以交给程序自动完成的工作</th>
+<th>始终需要人的业务判断把关的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按实验分流/激活时点自动截断时间窗口，防止实验后数据泄漏</td>
+<td><strong>机制洞察</strong>：什么行为真正代表用户遇到了瓶颈、挫败或审美疲劳？</td>
+</tr>
+<tr>
+<td>批量计算基础统计量、比率特征及相邻窗口变化趋势</td>
+<td><strong>窗口合理性</strong>：多长的历史窗口最能反映当前产品的体验节奏？</td>
+</tr>
+<tr>
+<td>自动巡检缺失率、稀疏度、分母有效性并完成训练/验证集切分</td>
+<td><strong>工程可行性</strong>：线上参数下发那一刻能否拿到同口径特征？新用户无历史数据走哪条默认兜底？</td>
+</tr>
+<tr>
+<td>训练因果森林、拟合浅层策略树并在独立验证集上核算净收益与置信区间</td>
+<td><strong>商业账本权衡</strong>：多出来的净收益是否足以覆盖研发改造成本、长期分支维护成本与护栏潜在风险？</td>
+</tr>
+</tbody>
+</table>
+<p>最后用一句话收束全文的核心思路：</p>
+<p><strong>不要替树模型去穷举特征的排列组合，但一定要替树模型把“比例、趋势、先后顺序和干净的时间口径”准备好——高质量的业务特征决定异质性分析能看多深，而严格的独立验证决定找到的规则能走多远。</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      贾云龙
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/jiayunlong228" target="_blank" rel="noopener" title="GitHub | Jia-Yunlong" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      
+        <script src="../../mkdocs/javascripts/mermaid.js"></script>
+      
+        <script src="../../mkdocs/javascripts/katex.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.7/katex.min.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.7/contrib/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>
