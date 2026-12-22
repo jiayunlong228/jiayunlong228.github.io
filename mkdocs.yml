@@ -33,6 +33,7 @@ nav:
     - A/B 实验中的相关与因果: product/ab-testing-causality-and-correlation.md
     - "AB实验进阶（一）: CUPED": product/cuped-introduction.md
     - "AB实验进阶（二）: 序贯检验": product/sequential-testing-introduction.md
+    - "AB实验进阶（三）: 异质性分析": product/hte-introduction.md
     - 从 Text2SQL 到取数插件: product/data-plugin-journey.md
   - 编程思想:
     - programming/index.md
