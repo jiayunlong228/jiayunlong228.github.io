@@ -1,0 +1,3472 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="贾云龙的博客">
+      
+      
+        <meta name="author" content="贾云龙">
+      
+      
+        <link rel="canonical" href="https://jiayunlong228.github.io/product/hte-introduction/">
+      
+      
+        <link rel="prev" href="../sequential-testing-introduction/">
+      
+      
+        <link rel="next" href="../data-plugin-journey/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>AB实验进阶（三）: 异质性分析 - Yunlong's blog</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.7/katex.min.css">
+    
+      <link rel="stylesheet" href="../../mkdocs/css/no-footer.css">
+    
+      <link rel="stylesheet" href="../../mkdocs/css/unordered-list-symbols.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ab-hte" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="Yunlong&#39;s blog" class="md-header__button md-logo" aria-label="Yunlong's blog" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Yunlong's blog
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              AB实验进阶（三）: 异质性分析
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange"  aria-label="切换至夜间模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换至夜间模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="orange"  aria-label="切换至日间模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换至日间模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/jiayunlong228/jiayunlong228.github.io" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jiayunlong228.github.io
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../industry/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  行业观察
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../ai_exploration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  AI 探索
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  产品思考
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../programming/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  编程思想
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../life/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  生活记录
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Yunlong&#39;s blog" class="md-nav__button md-logo" aria-label="Yunlong's blog" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Yunlong's blog
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jiayunlong228/jiayunlong228.github.io" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jiayunlong228.github.io
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../industry/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    行业观察
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    行业观察
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../ai_exploration/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI 探索
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AI 探索
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../ai_exploration/memory/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory 项目调研
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Memory 项目调研
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/memory-projects-relationship/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    五者关系与选型
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/codex-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex Memory 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/akitaonrails-ai-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ai-memory 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/mem0ai-mem0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mem0 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/mempalace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MemPalace 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/memory/tencentdb-agent-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TencentDB-Agent-Memory 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/agent-common-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent 常用概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/ai-onchain-monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用 AI 搭建链上监控系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/harness-engineering-presentation-script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Harness Engineering 分享
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/hermes-agent-research/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hermes Agent 调研
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai_exploration/hermes-agent-cloud-server-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hermes Agent 云服务器配置
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    产品思考
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    产品思考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../ab_testing/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A/B 实验方法论
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    A/B 实验方法论
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ab_testing/background-and-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    背景和操作流程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ab_testing/data-and-theory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据处理流程与理论背景
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ab_testing/result-interpretation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    如何解读实验结果
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ab-testing-causality-and-correlation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A/B 实验中的相关与因果
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cuped-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（一）: CUPED
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sequential-testing-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（二）: 序贯检验
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（三）: 异质性分析
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（三）: 异质性分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、概览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、为什么不能只看大盘均值：三个核心业务问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、为什么不能只看大盘均值：三个核心业务问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 平均值可能掩盖完全相反的人群反馈
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 差异化下发可以从“零收益实验”中挖出真实增量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 解释为什么同一个实验在不同市场或渠道表现截然相反
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cuped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、核心辨析：异质性分析与普通分群、CUPED 有什么不同？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、核心辨析：异质性分析与普通分群、CUPED 有什么不同？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-vs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 预测“原本谁表现好” vs 预测“谁因为改动变化大”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-cuped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 同样用“实验前特征”：异质性分析与 CUPED 的区别
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 五种异质性形态：并不是“有差异”就值得做个性化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、四类主流分析方法：从简单切分到模型发现
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、四类主流分析方法：从简单切分到模型发现">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 人工分层：先看单维度的单调性与业务直觉
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 交互项检验：用统计证据确认“两群人的差异真的存在”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-causal-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 因果树（Causal Tree）：自动长出可执行的白盒规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 因果森林与增量模型：高维探索，但需翻译成简单规则落地
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、标准分析流程：从离线发现到线上复测的七步闭环
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、标准分析流程：从离线发现到线上复测的七步闭环">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第一步：先定业务门槛，再动手切数据
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第二步：校验实验分流与基线可信度
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第三步：构建用户级宽表，严守“特征时间红线”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第四步：样本隔离——训练集找规则，验证集做裁判
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第五步：双重检验——确认异质性不是幻觉
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第六步：核算策略净收益——必须和“最优全量方案”比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第七步：新一轮线上随机实验复测
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、哪些业务场景最值得做异质性分析？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、哪些业务场景最值得做异质性分析？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 模式一：单一主指标上存在天然的“偏好对冲”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 模式二：主指标与护栏指标“打架”，需要寻找最优权衡边界
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、最容易踩的六个误区
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、最容易踩的六个误区">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-a-b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 用“A 群显著、B 群不显著”直接判定存在异质性
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 把实验开始后的行为放进分群条件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 横向切分几十个维度“捞显著”，不做多重检验控制
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 在同一批数据上反复微调分群阈值
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 混淆“绝对增量”与“相对增量”尺度
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 找到统计异质性，但折算大盘收益太小，或把相关特征当成因果开关
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、如何落地与报告输出
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、如何落地与报告输出">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 判断一次异质性分析是否达标的三层清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 实验分析报告中的推荐表述
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 团队分阶段落地建议
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        九、参考资料
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-plugin-journey/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    从 Text2SQL 到取数插件
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../programming/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    编程思想
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    编程思想
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../code_share/create_new_blog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    基于 MkDocs 构建博客
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../life/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    生活记录
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    生活记录
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../life/coffee-records/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    咖啡记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、概览
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、为什么不能只看大盘均值：三个核心业务问题
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、为什么不能只看大盘均值：三个核心业务问题">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 平均值可能掩盖完全相反的人群反馈
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 差异化下发可以从“零收益实验”中挖出真实增量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 解释为什么同一个实验在不同市场或渠道表现截然相反
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cuped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、核心辨析：异质性分析与普通分群、CUPED 有什么不同？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、核心辨析：异质性分析与普通分群、CUPED 有什么不同？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-vs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 预测“原本谁表现好” vs 预测“谁因为改动变化大”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-cuped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 同样用“实验前特征”：异质性分析与 CUPED 的区别
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 五种异质性形态：并不是“有差异”就值得做个性化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、四类主流分析方法：从简单切分到模型发现
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、四类主流分析方法：从简单切分到模型发现">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 人工分层：先看单维度的单调性与业务直觉
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 交互项检验：用统计证据确认“两群人的差异真的存在”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-causal-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 因果树（Causal Tree）：自动长出可执行的白盒规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 因果森林与增量模型：高维探索，但需翻译成简单规则落地
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、标准分析流程：从离线发现到线上复测的七步闭环
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、标准分析流程：从离线发现到线上复测的七步闭环">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第一步：先定业务门槛，再动手切数据
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第二步：校验实验分流与基线可信度
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第三步：构建用户级宽表，严守“特征时间红线”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第四步：样本隔离——训练集找规则，验证集做裁判
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第五步：双重检验——确认异质性不是幻觉
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第六步：核算策略净收益——必须和“最优全量方案”比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        第七步：新一轮线上随机实验复测
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、哪些业务场景最值得做异质性分析？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、哪些业务场景最值得做异质性分析？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 模式一：单一主指标上存在天然的“偏好对冲”
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 模式二：主指标与护栏指标“打架”，需要寻找最优权衡边界
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、最容易踩的六个误区
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、最容易踩的六个误区">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-a-b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 用“A 群显著、B 群不显著”直接判定存在异质性
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 把实验开始后的行为放进分群条件
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 横向切分几十个维度“捞显著”，不做多重检验控制
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 在同一批数据上反复微调分群阈值
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 混淆“绝对增量”与“相对增量”尺度
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 找到统计异质性，但折算大盘收益太小，或把相关特征当成因果开关
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、如何落地与报告输出
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、如何落地与报告输出">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 判断一次异质性分析是否达标的三层清单
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 实验分析报告中的推荐表述
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 团队分阶段落地建议
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        九、参考资料
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/jiayunlong228/jiayunlong228.github.io/edit/main/docs/product/hte-introduction.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="ab-hte">突破 A/B 实验的“平均值陷阱”：异质性分析（HTE）方法与落地思路<a class="headerlink" href="#ab-hte" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>最后更新：2026-12-22</p>
+</blockquote>
+<h2 id="_1">一、概览<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>在标准的 <a href="../ab_testing/">A/B 实验方法论</a> 中，我们核心回答的是一个全局决策问题：<strong>如果把 A 方案全量替换成 B 方案，大盘指标平均会变好还是变差？</strong> 前两篇进阶方法（<a href="../cuped-introduction/">CUPED</a> 与 <a href="../sequential-testing-introduction/">序贯检验</a>）解决的也是如何给指标降噪、如何在控制误判率的前提下更快看清这个整体结论。</p>
+<p>但在 <a href="../ab-testing-causality-and-correlation/">《A/B 实验看到的是相关还是因果》</a> 中提到过一个实际业务里很常见的困境：大盘对比拿到的只是一个“黑盒式”的平均因果效应。同一个产品改动，可能让一部分用户体验变好，同时让另一部分用户受到干扰。如果只盯着大盘均值做“全量上”或“全量砍”的二元决策，往往会出现两种遗憾：</p>
+<ul>
+<li><strong>错失局部有效方案</strong>：正向人群与负向人群的效果在大盘上相互抵消，实验看起来“不显著、没效果”，团队直接放弃了一个本可以服务好特定人群的改动。</li>
+<li><strong>全量上线误伤局部人群</strong>：正向人群占比较高，把大盘均值拉成了显著正向；但盲目全量后，另一部分负向人群的体验或留存持续受损。</li>
+</ul>
+<p><strong>异质性分析（Heterogeneity Analysis，在实验中通常称为 HTE，异质性处理效应分析）</strong> 研究的正是这个问题：同一个策略或改动，对不同特征的用户产生的影响是否存在系统性差异；以及我们能否在干预发生前识别出这些人群，通过差异化下发拿到比“全量一刀切”更高的整体收益。</p>
+<p>可以先用一张图看清异质性分析从“发现差异”到“策略落地”的完整链路：</p>
+<pre class="mermaid"><code>flowchart LR
+    A["随机 A/B 实验&lt;br/&gt;校验分流质量与基线均衡"] --&gt; B["构建用户级样本&lt;br/&gt;严格锁定实验前特征 X"]
+    B --&gt; C["训练集（如 60%）&lt;br/&gt;探索人群差异 &amp; 提炼浅层分群规则"]
+    C --&gt; D["独立验证集（如 40%）&lt;br/&gt;检验效应差异 &amp; 核算策略净收益"]
+    D --&gt; E{"是否显著优于&lt;br/&gt;最优统一方案？"}
+    E -- "否（差异不稳或净收益过小）" --&gt; F["维持最优统一方案&lt;br/&gt;避免过度复杂的分支维护"]
+    E -- "是（跨过业务门槛且护栏安全）" --&gt; G["新一轮线上实验复测&lt;br/&gt;验证个性化规则真实收益"]</code></pre>
+<p>如果把实验分析拆成三个递进的层次，异质性分析刚好处于承上启下的位置：</p>
+<table>
+<thead>
+<tr>
+<th>分析层次</th>
+<th>专业简称</th>
+<th>核心回答的业务问题</th>
+<th>对应的产品动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一层：整体评估</td>
+<td>ATE（平均处理效应）</td>
+<td>全量切换成 B，大盘平均能提升多少？</td>
+<td>全量推 B 或保留 A</td>
+</tr>
+<tr>
+<td>第二层：异质性分析</td>
+<td>CATE（条件平均处理效应）</td>
+<td>具有哪些前置特征的用户，用 B 后提升更大或反而变差？</td>
+<td>识别受益人群、受损人群与无感人群</td>
+</tr>
+<tr>
+<td>第三层：策略学习与评估</td>
+<td>Policy Learning</td>
+<td>给不同人群下发不同方案，比“最好的单一全量方案”能多拿多少净收益？</td>
+<td>上线可解释的分群配置规则并复测</td>
+</tr>
+</tbody>
+</table>
+<p>一句话概括异质性分析的核心纪律：</p>
+<div class="language-text highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">Text Only</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-1">异质性分析不是在实验不显著后“到处切维度找一个能汇报的亮点”，而是用严谨的样本隔离与对照逻辑，把“一刀切实验”升级为可验证的差异化产品策略。
+</span></code></pre></div></td></tr></table></div>
+<hr />
+<h2 id="_2">二、为什么不能只看大盘均值：三个核心业务问题<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>为了直观说明思路，我们用一个关卡类产品的<strong>难度调整实验</strong>作为贯穿全文的教学示例（文中数字均为便于理解的构造示例，不代表真实项目数据）：</p>
+<ul>
+<li><strong>对照组（A 组）</strong>：保持原有难度。</li>
+<li><strong>实验组（B 组）</strong>：适度降低关卡难度。</li>
+<li><strong>主指标</strong>：D7 留存率（入组激活后第 7 天仍活跃的用户占比）。</li>
+</ul>
+<h3 id="1">1. 平均值可能掩盖完全相反的人群反馈<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
+<p>实验跑满成熟窗口后，先看大盘整体结果：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">A 组</th>
+<th style="text-align: right;">B 组</th>
+<th style="text-align: right;">差异（B − A）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>激活用户数</td>
+<td style="text-align: right;">20,000</td>
+<td style="text-align: right;">20,000</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>D7 留存人数</td>
+<td style="text-align: right;">6,400</td>
+<td style="text-align: right;">6,400</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>D7 留存率</td>
+<td style="text-align: right;">32.0%</td>
+<td style="text-align: right;">32.0%</td>
+<td style="text-align: right;">0.0 pp</td>
+</tr>
+</tbody>
+</table>
+<p>如果分析停在这里，结论很自然是“降低难度对 D7 留存没有任何影响，建议不上线”。</p>
+<p>但如果结合业务逻辑推演一步：用户对难度的感受取决于他原本的解题能力。我们按用户在<strong>进入实验前的历史胜率</strong>把样本拆成两类，会看到完全不同的图景：</p>
+<table>
+<thead>
+<tr>
+<th>用户群体（按实验前特征划分）</th>
+<th style="text-align: right;">人群占比</th>
+<th style="text-align: right;">A 组留存</th>
+<th style="text-align: right;">B 组留存</th>
+<th style="text-align: right;">实验增量（B − A）</th>
+<th>可能的机制解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低胜率用户</td>
+<td style="text-align: right;">40%</td>
+<td style="text-align: right;">20.0%</td>
+<td style="text-align: right;">23.0%</td>
+<td style="text-align: right;"><strong>+3.0 pp</strong></td>
+<td>原本频繁受挫，降难度改善了初期体验</td>
+</tr>
+<tr>
+<td>高胜率用户</td>
+<td style="text-align: right;">60%</td>
+<td style="text-align: right;">40.0%</td>
+<td style="text-align: right;">38.0%</td>
+<td style="text-align: right;"><strong>−2.0 pp</strong></td>
+<td>原本追求挑战，降难度削弱了成就感</td>
+</tr>
+<tr>
+<td><strong>大盘整体</strong></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+<td style="text-align: right;"><strong>32.0%</strong></td>
+<td style="text-align: right;"><strong>32.0%</strong></td>
+<td style="text-align: right;"><strong>0.0 pp</strong></td>
+<td><strong>两类人群的正负效应恰好抵消</strong></td>
+</tr>
+</tbody>
+</table>
+<p>大盘看到的 <code>0.0 pp</code>，并不是所有用户都对改动无感，而是 <code>40% × (+3.0 pp)</code> 与 <code>60% × (−2.0 pp)</code> 对冲后的假象。</p>
+<h3 id="2">2. 差异化下发可以从“零收益实验”中挖出真实增量<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
+<p>一旦确认这种反向差异是稳定可复现的，决策选项就不再局限于“全量 A”或“全量 B”，而是多出了第三个选项——<strong>按实验前胜率差异化下发</strong>（低胜率用 B，高胜率保留 A）：</p>
+<div class="language-text highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">Text Only</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-1-1">差异化策略预期留存率 = 40% × 23.0% + 60% × 40.0% = 33.2%
+</span></code></pre></div></td></tr></table></div>
+<table>
+<thead>
+<tr>
+<th>下发策略</th>
+<th style="text-align: right;">预期 D7 留存率</th>
+<th style="text-align: right;">每万名用户留存人数</th>
+<th style="text-align: right;">相对全量原方案增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全量 A（原难度）</td>
+<td style="text-align: right;">32.0%</td>
+<td style="text-align: right;">3,200</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>全量 B（降难度）</td>
+<td style="text-align: right;">32.0%</td>
+<td style="text-align: right;">3,200</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><strong>差异化下发</strong></td>
+<td style="text-align: right;"><strong>33.2%</strong></td>
+<td style="text-align: right;"><strong>3,320</strong></td>
+<td style="text-align: right;"><strong>+1.2 pp（+120 人/万人）</strong></td>
+</tr>
+</tbody>
+</table>
+<p>一个大盘收益为零的实验，通过识别异质性并改为分群配置，理论上有机会拿到 <strong>+1.2 个百分点的绝对提升（相对提升 3.75%）</strong>。当然，这只是离线推算的上限，真实收益还需要在独立样本和后续复测实验中确认。</p>
+<h3 id="3">3. 解释为什么同一个实验在不同市场或渠道表现截然相反<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
+<p>实际业务中经常遇到一种困惑：同一个版本实验，在甲地区或自然量渠道显著正向，搬到乙地区或买量渠道却变成了显著负向。</p>
+<p>假设低胜率用户（+3pp）和高胜率用户（−2pp）各自对降难度的反应完全没变，仅仅是不同市场里的<strong>用户结构（低胜率用户占比）</strong>不同，大盘结果就会发生戏剧性的翻转：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">市场/渠道特征（低胜率用户占比）</th>
+<th style="text-align: right;">全量 B 相对全量 A（每万人留存变化）</th>
+<th style="text-align: center;">最优单一全量方案</th>
+<th style="text-align: right;">差异化策略相对最优全量方案的额外收益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0%（全是老手）</td>
+<td style="text-align: right;">−200 人</td>
+<td style="text-align: center;">全量 A</td>
+<td style="text-align: right;">0 人</td>
+</tr>
+<tr>
+<td style="text-align: right;">20%（老手偏多）</td>
+<td style="text-align: right;">−100 人</td>
+<td style="text-align: center;">全量 A</td>
+<td style="text-align: right;">+60 人</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>40%（势均力敌）</strong></td>
+<td style="text-align: right;"><strong>0 人</strong></td>
+<td style="text-align: center;"><strong>A、B 持平</strong></td>
+<td style="text-align: right;"><strong>+120 人（个性化额外价值最大）</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">60%（新手偏多）</td>
+<td style="text-align: right;">+100 人</td>
+<td style="text-align: center;">全量 B</td>
+<td style="text-align: right;">+80 人</td>
+</tr>
+<tr>
+<td style="text-align: right;">80%（新手为主）</td>
+<td style="text-align: right;">+200 人</td>
+<td style="text-align: center;">全量 B</td>
+<td style="text-align: right;">+40 人</td>
+</tr>
+<tr>
+<td style="text-align: right;">100%（全是新手）</td>
+<td style="text-align: right;">+300 人</td>
+<td style="text-align: center;">全量 B</td>
+<td style="text-align: right;">0 人</td>
+</tr>
+</tbody>
+</table>
+<p>从这张表能直接读出两个很重要的分析直觉：</p>
+<ol>
+<li><strong>大盘结论受人群结构支配</strong>：在这个例子里，<strong>40% 是大盘方向翻转的临界点</strong>。买量高峰期涌入大量低胜率新手（占比升至 70%），实验全量看就是显著正向；存量期老手占主导（低胜率仅占 20%），同样一个实验全量看就是负向。</li>
+<li><strong>当正负人群势均力敌时，个性化策略的“不可替代性”反而最高</strong>：越是两类人群力量相当、导致任何统一方案都左右为难时，分群下发相对于单一全量方案创造的额外净收益越大。</li>
+</ol>
+<hr />
+<h2 id="cuped">三、核心辨析：异质性分析与普通分群、CUPED 有什么不同？<a class="headerlink" href="#cuped" title="Permanent link">&para;</a></h2>
+<p>在同一个用户身上，我们永远无法在同一时刻既观察到“他用 A 的结果”，又观察到“他用 B 的结果”——这就是因果推断里最根本的观测限制。因此，我们无法直接算出某一个具体用户的真实个体增量，只能通过随机对照实验，去对比<strong>“具备相同前置特征的一群人，在 B 组和 A 组的平均表现差了多少”</strong>。</p>
+<p>把这句话想清楚，就能立刻区分异质性分析与日常工作中最容易混淆的两类分析。</p>
+<h3 id="1-vs">1. 预测“原本谁表现好” vs 预测“谁因为改动变化大”<a class="headerlink" href="#1-vs" title="Permanent link">&para;</a></h3>
+<p>日常数据分析里我们经常做用户画像、聚类或留存预测。它们和异质性分析关注的根本不是同一件事。对比下面两组实验数据：</p>
+<p><strong>情况一：特征能预测留存高低，但不存在实验效果异质性</strong></p>
+<table>
+<thead>
+<tr>
+<th>用户群体</th>
+<th style="text-align: right;">A 组留存</th>
+<th style="text-align: right;">B 组留存</th>
+<th style="text-align: right;">实验增量（B − A）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低活跃用户</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">12%</td>
+<td style="text-align: right;">+2 pp</td>
+</tr>
+<tr>
+<td>高活跃用户</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">52%</td>
+<td style="text-align: right;">+2 pp</td>
+</tr>
+</tbody>
+</table>
+<p>高活跃用户的留存率是低活跃用户的 4 倍多，“历史活跃度”是一个极强的留存预测特征；但从实验增量（百分点尺度）来看，两类人从 B 方案里拿到的收益完全一样（都是 +2pp）。按这个维度做差异化下发没有任何意义。</p>
+<p><strong>情况二：基线留存完全相同，但存在强异质性</strong></p>
+<table>
+<thead>
+<tr>
+<th>用户群体</th>
+<th style="text-align: right;">A 组留存</th>
+<th style="text-align: right;">B 组留存</th>
+<th style="text-align: right;">实验增量（B − A）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>群体一</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">35%</td>
+<td style="text-align: right;"><strong>+5 pp</strong></td>
+</tr>
+<tr>
+<td>群体二</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;"><strong>−5 pp</strong></td>
+</tr>
+</tbody>
+</table>
+<p>这两群人在原方案 A 下的表现一模一样，普通的留存预测模型根本不会把他们区分开；但他们对 B 方案的反应完全相反——这才是异质性分析真正要捕捉的信号。</p>
+<p>以<strong>流失召回 Push 或发券营销</strong>为例，这种区别会直接决定资源投向谁。理论上用户对触达的反应可以分成四类：</p>
+<table>
+<thead>
+<tr>
+<th>用户类型</th>
+<th>不触达会怎样</th>
+<th>触达后会怎样</th>
+<th>触达带来的真实增量</th>
+<th>策略应该怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>自然转化型</strong></td>
+<td>自己就会回来</td>
+<td>依然回来</td>
+<td>无增量（0）</td>
+<td><strong>不值得花预算</strong>（尤其发券会白损利润）</td>
+</tr>
+<tr>
+<td><strong>可被说服型</strong></td>
+<td>不回来</td>
+<td>因为触达而回来</td>
+<td><strong>正向增量（+）</strong></td>
+<td><strong>核心锁定的目标人群</strong></td>
+</tr>
+<tr>
+<td><strong>难以挽回型</strong></td>
+<td>不回来</td>
+<td>触达了也不回来</td>
+<td>无增量（0）</td>
+<td>节省触达配额</td>
+</tr>
+<tr>
+<td><strong>受扰反感型</strong></td>
+<td>本来可能会回来</td>
+<td>被打扰后直接退订/卸载</td>
+<td><strong>负向增量（−）</strong></td>
+<td><strong>必须主动豁免避开</strong></td>
+</tr>
+</tbody>
+</table>
+<p>如果直接拿一个普通的“回访概率预测模型”去圈人，模型最容易挑出的是<strong>自然转化型</strong>用户，看起来转化率很高，实则全是自然回流；而异质性分析（也是业界常说的 <strong>Uplift Modeling / 增量建模</strong>）的目标，是专门找出<strong>可被说服型</strong>，同时绕开<strong>受扰反感型</strong>。</p>
+<h3 id="2-cuped">2. 同样用“实验前特征”：异质性分析与 CUPED 的区别<a class="headerlink" href="#2-cuped" title="Permanent link">&para;</a></h3>
+<p>读过前一篇 <a href="../cuped-introduction/">《CUPED 理论与应用介绍》</a> 后很容易产生一个疑问：CUPED 也是提取实验前的历史行为特征 <span class="arithmatex">\(X\)</span>，也严禁碰实验开始后的数据，它和异质性分析到底有什么不同？</p>
+<p>可以把一个用户在实验期的表现拆成四块来理解：</p>
+<div class="language-text highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">Text Only</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-2-1">实验期表现 = 用户原本的基线水平 + 方案的整体平均效应 + 因人而异的效应偏离 + 随机波动
+</span></code></pre></div></td></tr></table></div>
+<p>两者的分工非常清晰：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>CUPED（方差缩减）</th>
+<th>异质性分析（HTE）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>利用实验前特征做什么</strong></td>
+<td>预测并扣除“<strong>用户原本的基线水平</strong>”</td>
+<td>寻找“<strong>因人而异的效应偏离</strong>”规律</td>
+</tr>
+<tr>
+<td><strong>核心目的</strong></td>
+<td>降低背景噪声、缩窄置信区间，<strong>更快看清整体平均效应</strong></td>
+<td>拆开大盘均值，<strong>判断不同人群是否需要不同方案</strong></td>
+</tr>
+<tr>
+<td><strong>最终影响的决策</strong></td>
+<td>更快决定全量推 B 还是保留 A</td>
+<td>决定是否放弃“一刀切”，改为按人群规则分流下发</td>
+</tr>
+<tr>
+<td><strong>两者能否配合</strong></td>
+<td>可以——先扣掉基线可预测差异降噪，反而更容易让模型看清纯粹的实验增量差异（这也是部分进阶增量模型的核心思想）</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="3_1">3. 五种异质性形态：并不是“有差异”就值得做个性化<a class="headerlink" href="#3_1" title="Permanent link">&para;</a></h3>
+<p>实操中很常见的一个误区是：只要发现不同人群的提升幅度不一样，就立刻建议产品团队上个性化规则。实际上，不同形态的异质性对应的产品决策完全不同：</p>
+<table>
+<thead>
+<tr>
+<th>异质性形态</th>
+<th style="text-align: right;">人群 1 增量</th>
+<th style="text-align: right;">人群 2 增量</th>
+<th>产品决策含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基本同质</td>
+<td style="text-align: right;">+2 pp</td>
+<td style="text-align: right;">+2 pp</td>
+<td>直接全量推广 B</td>
+</tr>
+<tr>
+<td>同方向、不同幅度</td>
+<td style="text-align: right;">+5 pp</td>
+<td style="text-align: right;">+1 pp</td>
+<td>虽然有强弱异质性，但两群人都受益；若无额外成本，<strong>全量 B 依然是最优解</strong></td>
+</tr>
+<tr>
+<td>局部人群敏感</td>
+<td style="text-align: right;">+4 pp</td>
+<td style="text-align: right;">0 pp</td>
+<td>收益集中在人群 1；若 B 无维护负担可全量，若有成本可只对人群 1 开启</td>
+</tr>
+<tr>
+<td><strong>方向相反</strong></td>
+<td style="text-align: right;"><strong>+3 pp</strong></td>
+<td style="text-align: right;"><strong>−2 pp</strong></td>
+<td><strong>个性化配置价值最高</strong>——全量谁都会损失另一半收益</td>
+</tr>
+<tr>
+<td>整体负向、局部正向</td>
+<td style="text-align: right;">+2 pp</td>
+<td style="text-align: right;">−5 pp</td>
+<td>若 B 研发投入很大且人群 1 业务价值明确，可评估只保留局部人群</td>
+</tr>
+</tbody>
+</table>
+<p>记住一条很实用的判断标准：<strong>在单一目标、没有额外发送成本（如优惠券补贴、消息打扰配额）且护栏安全的前提下，只有当不同人群出现“方向相反”（或某类人群严重触发护栏负向）时，个性化配置才能跑赢全量统一方案。</strong></p>
+<hr />
+<h2 id="_3">四、四类主流分析方法：从简单切分到模型发现<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>实际工作里不需要一上来就套复杂算法。按照<strong>“业务假设有多明确”</strong>和<strong>“特征维度有多复杂”</strong>，常用方法可以由浅入深分为四个层次：</p>
+<table>
+<thead>
+<tr>
+<th>方法层次</th>
+<th>核心分析思路</th>
+<th>可解释性</th>
+<th>自动发现能力</th>
+<th>最适合什么阶段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 人工分层分析</strong></td>
+<td>按预设的核心业务维度切分，分别对比组间差异</td>
+<td>极高</td>
+<td>低</td>
+<td>第一轮探索、验证明确业务假设</td>
+</tr>
+<tr>
+<td><strong>2. 交互项统计检验</strong></td>
+<td>在统计模型中检验“特征 × 实验分组”的交互效应是否显著</td>
+<td>高</td>
+<td>中</td>
+<td>确认特定维度上的效应差异不是随机噪声</td>
+</tr>
+<tr>
+<td><strong>3. 因果树（Causal Tree）</strong></td>
+<td>自动搜索最能拉开实验增量差距的特征与切分阈值</td>
+<td>高</td>
+<td>高</td>
+<td>寻找可直接落地配置的人群规则</td>
+</tr>
+<tr>
+<td><strong>4. 因果森林 / 增量模型</strong></td>
+<td>集成多棵因果树或机器学习模型，估计多特征下的预期增量</td>
+<td>中</td>
+<td>很高</td>
+<td>特征多、存在非线性或复杂组合效应的深度探索</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1_1">1. 人工分层：先看单维度的单调性与业务直觉<a class="headerlink" href="#1_1" title="Permanent link">&para;</a></h3>
+<p>这是最容易上手、也最容易和产品团队对齐的一步。比如把实验前历史胜率按区间切开观察：</p>
+<table>
+<thead>
+<tr>
+<th>实验前历史胜率区间</th>
+<th style="text-align: right;">A 组留存</th>
+<th style="text-align: right;">B 组留存</th>
+<th style="text-align: right;">实验增量（B − A）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0% ～ 20%</td>
+<td style="text-align: right;">12%</td>
+<td style="text-align: right;">17%</td>
+<td style="text-align: right;">+5 pp</td>
+</tr>
+<tr>
+<td>20% ～ 40%</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">23%</td>
+<td style="text-align: right;">+3 pp</td>
+</tr>
+<tr>
+<td>40% ～ 60%</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">31%</td>
+<td style="text-align: right;">+1 pp</td>
+</tr>
+<tr>
+<td>60% ～ 80%</td>
+<td style="text-align: right;">40%</td>
+<td style="text-align: right;">39%</td>
+<td style="text-align: right;">−1 pp</td>
+</tr>
+<tr>
+<td>80% ～ 100%</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">46%</td>
+<td style="text-align: right;">−4 pp</td>
+</tr>
+</tbody>
+</table>
+<p>看到实验增量从 <code>+5 pp</code> 一路平滑递减到 <code>−4 pp</code>，不仅符合“能力越强越不需要降难度”的直觉，这种<strong>清晰的单调趋势</strong>本身也是效应真实存在的重要佐证（如果五个档位是 <code>+4pp, −2pp, +3pp, −1pp, +2pp</code> 这样毫无规律地跳动，大概率只是样本切碎后的随机波动）。</p>
+<p>人工分层的局限也很明显：维度选择完全依赖个人经验；当你想同时组合“胜率 × 活跃度 × 提示使用习惯 × 付费状态”时，人群会被切得极碎，人工很难找到最优组合边界。</p>
+<h3 id="2_1">2. 交互项检验：用统计证据确认“两群人的差异真的存在”<a class="headerlink" href="#2_1" title="Permanent link">&para;</a></h3>
+<p>人工切出两群人、看到一个涨一个跌之后，不能仅凭肉眼下结论，需要用<strong>交互项检验</strong>回答一个严谨的问题：<strong>这两群人的实验增量之差（比如低胜率 +3pp 与高胜率 −2pp 之间相差的 5pp），有没有大到足以排除随机波动的程度？</strong></p>
+<p>在回归分析或两独立子群比较中，这一步本质上是看“两个子群增量的差值”除以“合并后的标准误”。只有当<strong>两组增量之差的置信区间不跨过 0</strong> 时，我们才有统计把握说“该特征确实调节了实验效果”。</p>
+<h3 id="3-causal-tree">3. 因果树（Causal Tree）：自动长出可执行的白盒规则<a class="headerlink" href="#3-causal-tree" title="Permanent link">&para;</a></h3>
+<p>如果候选特征有十几个，不确定该按哪个维度切、阈值设在 50% 还是 60%，就可以借助<strong>因果树</strong>。</p>
+<p>它与传统决策树在结构上长得很像，但分裂目标彻底变了：
+- <strong>普通决策树</strong>：寻找能让左右两个子节点<strong>结果指标（如留存率）相差最大</strong>的切分条件。
+- <strong>因果树</strong>：寻找能让左右两个子节点<strong>实验增量（B 组减 A 组的差值）相差最大</strong>的切分条件。</p>
+<p>例如把历史胜率、提示使用频次、难度偏好、累计活跃天数一起喂给因果树，它可能会自动搜索出下面这棵分群规则树：</p>
+<pre class="mermaid"><code>flowchart TD
+    Root["全部实验用户&lt;br/&gt;大盘增量 0.0 pp"] --&gt; L["历史胜率 &lt; 60%&lt;br/&gt;增量 +3.0 pp"]
+    Root --&gt; R["历史胜率 ≥ 60%&lt;br/&gt;增量 −2.0 pp"]
+    L --&gt; L1["历史提示使用频繁&lt;br/&gt;增量 +5.0 pp → 推荐下发 B"]
+    L --&gt; L2["历史提示使用较少&lt;br/&gt;增量 +1.0 pp → 倾向 B（待验证）"]
+    R --&gt; R1["偏好高难模式&lt;br/&gt;增量 −4.0 pp → 保持原方案 A"]
+    R --&gt; R2["其他常规用户&lt;br/&gt;增量 0.0 pp → 默认保持 A"]</code></pre>
+<p>因果树在方法论上有一个非常关键的设计叫 <strong>诚实估计（Honest Estimation）</strong>：它把训练数据一分为二，<strong>第一份数据只负责找“按哪个特征、哪个阈值切分”，第二份独立数据才用来算“切出来的每个叶节点到底提升了多少”</strong>。这样能有效避免“在同一批数据上挑出运气最好的切分点，导致高估真实收益”的过拟合问题。</p>
+<h3 id="4">4. 因果森林与增量模型：高维探索，但需翻译成简单规则落地<a class="headerlink" href="#4" title="Permanent link">&para;</a></h3>
+<p>单棵因果树有一个天然短板：数据稍微变动一点，树顶部的最佳切分特征或阈值就可能跟着变，稳定性不够好。</p>
+<p><strong>因果森林（Causal Forest）</strong> 的思路就像随机森林之于单棵决策树——训练成百上千棵因果树，综合所有树的判断，为每个特征组合给出一个更稳健的预期增量估计。类似的还有 <strong>Meta-Learners（元学习器）</strong> 家族（例如 T-Learner 分别用 A 组和 B 组训练预测模型再相减；R-Learner 先剥离基线特征影响再专门拟合增量）。</p>
+<p>它们非常适合在<strong>探索阶段</strong>帮我们回答：“在几十个历史特征里，到底是否存在强异质性？哪些特征组合贡献了最大的正负分化？”</p>
+<p><strong>但在工程落地上，有一个非常务实的建议：</strong>
+不要轻易把一个复杂的黑盒森林模型直接搬到线上实时决定每个用户的产品逻辑——不仅工程链路重、排查线上 Bug 困难，产品团队也很难理解为什么某个用户的体验突然变了。更推荐的组合打法是：</p>
+<div class="language-text highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">Text Only</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
+<span class="normal">2</span>
+<span class="normal">3</span>
+<span class="normal">4</span>
+<span class="normal">5</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-3-1">用因果森林在高维特征中做“雷达探测”与增量排序
+</span><span id="__span-3-2">  ↓
+</span><span id="__span-3-3">确认存在显著异质性后，用浅层策略树（深度 2～3 层）把规律提炼成 2～4 条清晰的“IF-THEN”业务规则
+</span><span id="__span-3-4">  ↓
+</span><span id="__span-3-5">在独立验证集和新一轮线上实验中验证这套简单规则
+</span></code></pre></div></td></tr></table></div>
+<p>这样既借用了复杂模型的发现能力，最终落到代码或配置后台里的依然是产品、研发、数分都能一眼看懂的白盒规则。</p>
+<hr />
+<h2 id="_4">五、标准分析流程：从离线发现到线上复测的七步闭环<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>把异质性分析放进真实工作流，最核心的设计原则只有一条：<strong>把“找规律的过程”和“验规律的过程”严格拆开。</strong> 完整流程可以分为七步：</p>
+<h3 id="_5">第一步：先定业务门槛，再动手切数据<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<p>在跑模型之前，先和产品团队对齐三个问题：</p>
+<ol>
+<li><strong>主指标与护栏指标是什么？</strong>（例如主指标是 D7 留存，护栏是人均收入和崩溃率，不能为了保某群人的留存把整体商业化击穿。）</li>
+<li><strong>实际下发时能拿到哪些前置特征？</strong>（线上配置系统根本读取不到的离线特征，分析得再准也无法落地。）</li>
+<li><strong>个性化方案的最小可接受净收益是多少？</strong> 维护两套产品参数意味着额外的配置、测试和长期维护负担。通常需要事先约定一个门槛（例如：个性化策略折算到大盘，相对最优单一方案至少要多提升 <code>0.3 pp</code> 以上才值得推进）。</li>
+</ol>
+<h3 id="_6">第二步：校验实验分流与基线可信度<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<p>所有异质性分析都建立在“原随机实验本身可信”的前提之上。正式拆人群前，必须先按 <a href="../ab_testing/background-and-workflow/">《A/B 实验背景和操作流程》</a> 完成基础体检：</p>
+<ul>
+<li><strong>分流比例（SRM）与跨组检查</strong>：排除分流异常或用户反复横跳。</li>
+<li><strong>激活漏斗与成熟窗口</strong>：如果使用了 Activation event，确认两组激活率无异常偏倚，且纳入分析的用户均已走完完整的指标成熟期（如完整经过 7 天观察期）。</li>
+<li><strong>核心特征的组间均衡性</strong>：如果发现 B 组在实验前就偶然分到了更多高胜率老用户，必须先做分层加权或协变量调整，确认大盘结果没有被样本构成偏差扭曲，再往下分析人群效应差异。</li>
+</ul>
+<h3 id="_7">第三步：构建用户级宽表，严守“特征时间红线”<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
+<p>按随机分流单位（通常是 <code>user_id</code>）聚合出一张“一人一行”的分析宽表，确保未转化、未留存的用户也以 <code>0</code> 值完整保留在样本中。</p>
+<p>这一步最核心、也最容易犯错的纪律，是<strong>特征提取的时间边界</strong>：</p>
+<pre class="mermaid"><code>flowchart LR
+    Pre["实验前历史窗口&lt;br/&gt;提取用户特征 X&lt;br/&gt;（胜率、活跃、历史付费、设备等）"] --&gt; Cut["严格截止点&lt;br/&gt;min(随机分流时间, 首次受影响/激活时间)"]
+    Cut --&gt; Exp["实验生效与观察窗口&lt;br/&gt;记录分组 T 与结果指标 Y"]</code></pre>
+<p>用于分群的所有特征 <span class="arithmatex">\(X\)</span>，必须严格确定于<strong>用户被分流且尚未受到任何实验改动影响之前</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>候选特征示例</th>
+<th style="text-align: center;">能否作为分群特征</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>入组前 7 日历史胜率 / 累计局数</td>
+<td style="text-align: center;">可以</td>
+<td>实验发生前已固定，不受分组影响</td>
+</tr>
+<tr>
+<td>入组前历史付费状态 / 广告观看频次</td>
+<td style="text-align: center;">可以</td>
+<td>反映固有商业化习惯，下发前已知</td>
+</tr>
+<tr>
+<td>分流时已知的设备、平台、国家、渠道</td>
+<td style="text-align: center;">可以</td>
+<td>静态前置属性</td>
+</tr>
+<tr>
+<td><strong>实验期内的关卡胜率</strong></td>
+<td style="text-align: center;"><strong>绝对不行</strong></td>
+<td>降难度本身就会拉高胜率，属于被实验改变的结果</td>
+</tr>
+<tr>
+<td><strong>实验期内的游戏时长 / 是否看广告</strong></td>
+<td style="text-align: center;"><strong>绝对不行</strong></td>
+<td>混入了实验处理效应，会导致严重的样本选择偏差</td>
+</tr>
+</tbody>
+</table>
+<p>如果拿“实验期胜率”去分群，B 组因为难度降低，原本一部分中等水平的用户被推高到了“高胜率组”，此时两组所谓的“高胜率人群”根本不再是同一批人——这在因果推断中称为<strong>处理后偏差（Post-treatment Bias）</strong>，会直接摧毁随机实验的可比性。</p>
+<blockquote>
+<p><strong>冷启动补充技巧</strong>：如果实验对象是<strong>纯新用户</strong>，进组前没有任何历史行为特征怎么办？常见做法是在产品设计上留出一段<strong>“前置统一体验期”</strong>（例如所有新用户前 3 局体验完全一致的默认关卡），利用这段统一窗口收集初始胜率、耗时和失误行为，在第 4 局触发激活节点时再随机分流并检验差异化策略。</p>
+</blockquote>
+<h3 id="_8">第四步：样本隔离——训练集找规则，验证集做裁判<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<p>如果在同一批实验数据上既用算法搜索最佳分群阈值，又直接拿这批数据汇报“分群后提升了多少”，算出来的收益几乎一定会被高估（因为算法总会顺带拟合当前样本里的随机好运）。</p>
+<p>规范的做法是按随机单元将完整实验样本切开（例如 <strong>60% 训练集 / 40% 独立验证集</strong>）：</p>
+<ol>
+<li><strong>在 60% 训练集上</strong>：开展人工分层探索、训练因果森林观察特征重要性，并用浅层策略树提炼出候选配置规则，<strong>锁定所有特征条件、阈值、缺失值兜底逻辑以及对应的下发方案（A 或 B）</strong>。</li>
+<li><strong>在 40% 验证集上</strong>：把锁定的规则原封不动地套上去，评估各人群的真实实验增量与整体策略收益。<strong>一旦看了验证集结果又回头修改阈值，这个验证集就失去了独立裁判资格。</strong></li>
+</ol>
+<h3 id="_9">第五步：双重检验——确认异质性不是幻觉<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
+<p>在独立验证集上，需要通过两道检验来确认模型或规则抓到的是真信号：</p>
+<p><strong>1. 检验人群之间的“效应差”，而不是看“一个显著、一个不显著”</strong></p>
+<p>看下面这个日常复盘里极容易误判的例子：</p>
+<table>
+<thead>
+<tr>
+<th>人群</th>
+<th style="text-align: right;">验证集实验增量</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低活跃用户（样本量大）</td>
+<td style="text-align: right;">+2.0 pp</td>
+<td style="text-align: right;">0.03（显著）</td>
+</tr>
+<tr>
+<td>高活跃用户（样本量小）</td>
+<td style="text-align: right;">+1.8 pp</td>
+<td style="text-align: right;">0.12（不显著）</td>
+</tr>
+</tbody>
+</table>
+<p>能不能据此得出“改动只对低活跃用户有效，对高活跃无效”？<strong>不能。</strong> 两群人的点估计（<code>+2.0 pp</code> vs <code>+1.8 pp</code>）几乎一样，p 值一显著一不显著很可能只是因为高活跃人群样本量较少、置信区间更宽。真正存在异质性，要求的是<strong>两群人增量之差（这里仅 <code>0.2 pp</code>）显著不为 0</strong>。</p>
+<p><strong>2. 检查模型的增量排序能力（五分位校准）</strong></p>
+<p>如果使用了因果森林等增量模型，可以把独立验证集里的用户按“模型预测增量”从高到低排好序，等分成 5 档（每档 20% 用户），分别算出每一档里真实的 B 组减 A 组差异。一个真正学到了异质性规律的模型，在验证集上应该呈现出清晰的阶梯递减：</p>
+<table>
+<thead>
+<tr>
+<th>模型预测增量分档</th>
+<th style="text-align: right;">用户占比</th>
+<th style="text-align: right;">验证集真实实验增量（理想表现）</th>
+<th style="text-align: right;">验证集真实实验增量（过拟合失败表现）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top 20%（预测最受益）</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;"><strong>+5.0 pp</strong></td>
+<td style="text-align: right;">+0.8 pp</td>
+</tr>
+<tr>
+<td>20% ～ 40%</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;"><strong>+2.5 pp</strong></td>
+<td style="text-align: right;">−0.3 pp</td>
+</tr>
+<tr>
+<td>40% ～ 60%</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;"><strong>+0.5 pp</strong></td>
+<td style="text-align: right;">+1.1 pp</td>
+</tr>
+<tr>
+<td>60% ～ 80%</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;"><strong>−2.0 pp</strong></td>
+<td style="text-align: right;">−0.5 pp</td>
+</tr>
+<tr>
+<td>Bottom 20%（预测最受损）</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;"><strong>−4.0 pp</strong></td>
+<td style="text-align: right;">+0.2 pp</td>
+</tr>
+</tbody>
+</table>
+<p>如果训练集上区分度极好，一到验证集上五档真实增量就像最右列那样毫无单调顺序，说明之前发现的所谓“异质性”只是过拟合了随机噪声，应当果断停手。</p>
+<h3 id="_10">第六步：核算策略净收益——必须和“最优全量方案”比<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h3>
+<p>确认正负人群真实存在后，最终决定要不要上线的指标只有一个：<strong>这套分群规则给大盘带来的整体预期表现，比“A 和 B 里更好的那个统一方案”能多出多少？</strong></p>
+<p>计算逻辑非常直观：在独立验证集中，把每个分群规则命中的人群，取其对应指定方案组（命中发 B 的人群看验证集 B 组表现，命中发 A 的人群看验证集 A 组表现），再按验证集各人群真实占比加权汇总，得到个性化策略的整体预期值，然后做三方对比：</p>
+<div class="language-text highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">Text Only</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-4-1">个性化策略真实净收益 = 个性化方案预期表现 − max(全量 A 表现, 全量 B 表现)
+</span></code></pre></div></td></tr></table></div>
+<p>这里有两个实操细节需要特别留意：</p>
+<ul>
+<li><strong>不要只和对照组 A 比</strong>：如果全量 B 本身就能让大盘提升 <code>+2.0 pp</code>，而你设计的复杂分群方案相对全量 A 提升了 <code>+1.8 pp</code>，那分群方案其实是帮倒忙。</li>
+<li><strong>比率类指标不能直接对子群比率做加权平均</strong>：如果评估的是 ARPDAU、次均时长、eCPM 等随机分母指标，必须按各子群汇总原始分子和原始分母后再相除，或者先按 <a href="../ab_testing/data-and-theory/">《数据处理流程与理论背景》</a> 中介绍的<strong>线性化方法</strong>转成用户级贡献指标再评估。</li>
+</ul>
+<h3 id="_11">第七步：新一轮线上随机实验复测<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h3>
+<p>无论离线验证集切分得多严谨，它本质上仍然是基于同一次历史实验数据的离线回放。只要工程资源允许，在将一套个性化规则正式固化为长期产品逻辑之前，都建议做一轮干净的<strong>线上复测实验</strong>：</p>
+<ul>
+<li><strong>三组对照设计</strong>：A 组（全量原方案）、B 组（全量新方案）、C 组（按锁定的分群规则动态下发 A 或 B）。</li>
+<li><strong>流量紧张时的精简设计</strong>：直接拿 <strong>“个性化规则组” vs “上一轮确认的最优单一全量组”</strong> 做 50/50 随机对照。</li>
+</ul>
+<p>只有当线上复测确认个性化组稳定跑赢最优统一方案、跨过预设的业务门槛，且收入、留存、性能等护栏指标全部安全时，才算真正走完了从“发现异质性”到“交付业务价值”的闭环。</p>
+<hr />
+<h2 id="_12">六、哪些业务场景最值得做异质性分析？<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h2>
+<p>并不是所有常规 A/B 实验都需要动用异质性分析。如果一个文案微调或 Bug 修复对所有用户逻辑一致且大盘显著正向，直接全量即可。真正值得投入精力的，主要集中在以下两类业务结构中：</p>
+<h3 id="1_2">1. 模式一：单一主指标上存在天然的“偏好对冲”<a class="headerlink" href="#1_2" title="Permanent link">&para;</a></h3>
+<p>当实验大盘结果不显著，但从产品体验机制上能明确推演出“不同能力、不同阶段用户的诉求截然相反”时，最容易挖出被均值掩盖的金矿。</p>
+<ul>
+<li><strong>难度、节奏与内容匹配</strong>：如前文的关卡难度、推荐系统的探索比例（新奇内容 vs 熟悉内容）。新手怕挫败，熟手怕无聊。</li>
+<li><strong>新手引导与辅助提示</strong>：无经验用户需要分步引导或免费提示兜底；有经验老手或自主探索欲强的用户则嫌引导冗长挡路，强推反而增加首日流失。</li>
+</ul>
+<h3 id="2_2">2. 模式二：主指标与护栏指标“打架”，需要寻找最优权衡边界<a class="headerlink" href="#2_2" title="Permanent link">&para;</a></h3>
+<p>另一类高频场景是：大盘主指标显著涨了，但某个核心护栏指标显著跌了，全量上线风险太高，直接放弃又非常可惜。此时异质性分析的目标是<strong>把“高收益、低代价”的人群和“低收益、高创伤”的人群剥离开</strong>。</p>
+<p>典型代表如<strong>商业化变现与用户体验的权衡</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>业务场景</th>
+<th>常见的大盘两难现象</th>
+<th>异质性分析寻找的分群策略方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>广告展示频次调整</strong></td>
+<td>广告收入上升，但次留/七留下降，长期 LTV 账算不清</td>
+<td>识别“高广告耐受度、留存几乎不受损”的重度免费用户上调频次；对低活跃边缘用户及有内购潜力的用户保持低频保护</td>
+</tr>
+<tr>
+<td><strong>促销礼包与折扣实验</strong></td>
+<td>付费转化率上升，但客单价被稀释，总收入不涨反跌</td>
+<td>识别真正“价格敏感、无折扣不付费”的增量转化人群发券；对原本原价就会购买的高意愿用户维持原价</td>
+</tr>
+<tr>
+<td><strong>流失召回与 Push 触达</strong></td>
+<td>推送带来短期回访，但伴随通知关闭率与卸载率上升</td>
+<td>只对“推送增量高”的可挽回人群发送；对自然回访率极高或极易反感退订的人群减少打扰</td>
+</tr>
+</tbody>
+</table>
+<p>注意在评估这类多目标权衡场景时，商业化增量与留存折损必须放在<strong>同一批实验 cohort 用户和足够长的统一观察窗口（如 D7/D14 累计价值）</strong>下算总账，不能一边看当日即时收入、一边看未成熟的短期留存。</p>
+<hr />
+<h2 id="_13">七、最容易踩的六个误区<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h2>
+<p>回顾整套分析链路，日常实验复盘里最容易掉进去的坑主要有六个：</p>
+<h3 id="1-a-b">1. 用“A 群显著、B 群不显著”直接判定存在异质性<a class="headerlink" href="#1-a-b" title="Permanent link">&para;</a></h3>
+<p>这是出现频率最高的方法错误。子群拆小后样本量不同，样本少的那一组天然更容易“不显著”。判断异质性永远只有一个标准：<strong>直接检验两组实验效应的差值是否显著偏离 0</strong>，看效应差的置信区间。</p>
+<h3 id="2_3">2. 把实验开始后的行为放进分群条件<a class="headerlink" href="#2_3" title="Permanent link">&para;</a></h3>
+<p>看到实验结果后，顺手按“实验期完成局数高低”“实验期是否触发某功能”“实验期是否付费”去切分对比两组留存——一旦分群标签本身会受实验影响，两组子群的人员构成就已经不对等了，得到的差异混杂了严重的选择偏差，不能再当作因果增量解释。</p>
+<h3 id="3_2">3. 横向切分几十个维度“捞显著”，不做多重检验控制<a class="headerlink" href="#3_2" title="Permanent link">&para;</a></h3>
+<p>在 <a href="../sequential-testing-introduction/">《序贯检验理论与应用介绍》</a> 中我们讲过<strong>时间维度上反复偷看 p 值</strong>会让假阳性率飙升；而在实验结束后同时按国家、平台、版本、渠道、活跃度、生命周期交叉切出几十上百个子群，属于<strong>空间维度上的多重比较</strong>。即使是一个完全无效的 A/A 实验，切 100 个独立子群按 <code>p &lt; 0.05</code> 筛，平均也会碰巧冒出约 5 个“显著有效人群”。</p>
+<p>应对原则：事先锁定有业务机制支撑的核心假设维度；对探索性扫描使用多重检验校正（如 Bonferroni / FDR），并强制要求通过独立验证集或新实验复测。</p>
+<h3 id="4_1">4. 在同一批数据上反复微调分群阈值<a class="headerlink" href="#4_1" title="Permanent link">&para;</a></h3>
+<p>比如试了历史胜率 <code>&lt; 30%</code>、<code>&lt; 35%</code>、<code>&lt; 40%</code>、<code>&lt; 45%</code>……最后挑出表现最亮眼的 <code>&lt; 38%</code> 写进报告并上线。这个 <code>38%</code> 往往只是恰好贴合了当次样本的局部噪声，换一批新用户就会出现明显的“收益回吐（Winner's Curse）”。阈值选择必须在训练集完成，效果宣称必须在未参与调参的验证集给出。</p>
+<h3 id="5">5. 混淆“绝对增量”与“相对增量”尺度<a class="headerlink" href="#5" title="Permanent link">&para;</a></h3>
+<p>前面提过一个例子：低留存人群从 <code>10% → 12%</code>，高留存人群从 <code>50% → 52%</code>。
+- 按<strong>绝对增量</strong>看：两者都是 <code>+2.0 pp</code>，没有异质性；
+- 按<strong>相对增量</strong>看：前者是 <code>+20%</code>，后者是 <code>+4%</code>，看起来差异巨大。</p>
+<p>异质性结论与你选择的度量尺度有关。如果业务目标是“每万名用户能多留住多少活人、多贡献多少总收入”，通常应优先以<strong>绝对增量（百分点或人均绝对贡献）</strong>作为策略分配的核心尺度。</p>
+<h3 id="6">6. 找到统计异质性，但折算大盘收益太小，或把相关特征当成因果开关<a class="headerlink" href="#6" title="Permanent link">&para;</a></h3>
+<p>这里包含两个常见的落地误判：
+- <strong>忽略人群覆盖率与维护成本</strong>：如果某个子群实验提升高达 <code>+10 pp</code>，但该子群只占全量用户的 <code>0.5%</code>，折算到大盘整体收益只有 <code>0.5% × 10 pp = +0.05 pp</code>（每万人多 5 个人），大概率抵不上研发专门写一套分支逻辑并长期维护的成本。
+- <strong>把“区分特征”误当成“可干预开关”</strong>：比如因果森林发现“历史使用提示次数多”的用户从降难度中获益最大——这只说明“历史提示次数”是用户解题吃力程度的一个有效<strong>识别信号</strong>，绝不意味着我们强行去引导高水平用户多点几次提示，就能让他们也开始喜欢低难度关卡。</p>
+<hr />
+<h2 id="_14">八、如何落地与报告输出<a class="headerlink" href="#_14" title="Permanent link">&para;</a></h2>
+<h3 id="1_3">1. 判断一次异质性分析是否达标的三层清单<a class="headerlink" href="#1_3" title="Permanent link">&para;</a></h3>
+<p>在准备向产品和业务团队输出个性化建议前，可以按下面三个递进问题自检：</p>
+<table>
+<thead>
+<tr>
+<th>自检层级</th>
+<th>核心确认问题</th>
+<th>通过标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第一层：真有差异吗？</strong></td>
+<td>不同人群之间的实验增量真的不相等吗？</td>
+<td>交互效应检验显著，排除多维盲切带来的随机假阳性</td>
+</tr>
+<tr>
+<td><strong>第二层：人群站得住吗？</strong></td>
+<td>锁定的正向/负向人群规则在未见过的样本上还能复现吗？</td>
+<td>仅使用实验前特征，且在独立验证集上分档趋势一致、置信区间稳健</td>
+</tr>
+<tr>
+<td><strong>第三层：商业上划算吗？</strong></td>
+<td>分群策略相对“最优单一全量方案”的净收益够大吗？</td>
+<td>净增益跨过预设业务门槛，护栏指标无恶化，规则简单到工程可维护</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2_4">2. 实验分析报告中的推荐表述<a class="headerlink" href="#2_4" title="Permanent link">&para;</a></h3>
+<p>为了避免团队把“离线探索发现”直接当成“板上钉钉的线上收益”，在实验报告中建议采用克制、边界清晰的表述模板：</p>
+<div class="language-text highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">Text Only</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
+<span class="normal">2</span>
+<span class="normal">3</span>
+<span class="normal">4</span>
+<span class="normal">5</span>
+<span class="normal">6</span>
+<span class="normal">7</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-5-1">本次实验大盘整体主指标（D7 留存）点估计为 +0.0 pp（95% CI [-0.7 pp, +0.7 pp]，p = 0.96），全量切换未观察到显著收益；分流比例（SRM）、激活漏斗与核心前置特征均校验正常。
+</span><span id="__span-5-2">
+</span><span id="__span-5-3">结合实验前预设的能力匹配假设，按“入组前 7 日历史胜率”与“提示使用频次”做异质性分析（60% 样本训练提炼规则，40% 独立样本验证）：
+</span><span id="__span-5-4">1. 在独立验证集中，低胜率人群（占比约 40%）实验增量为 +2.9 pp（95% CI [+1.5 pp, +4.3 pp]），高胜率人群（占比约 60%）实验增量为 -1.9 pp（95% CI [-3.1 pp, -0.7 pp]）；两人群效应差为 +4.8 pp，交互检验显著。
+</span><span id="__span-5-5">2. 将候选策略固化为简单双分支规则后，独立验证集离线估计的个性化整体留存较最优单一全量方案提升约 +1.1 pp，超过预设 0.3 pp 业务门槛，人均收入与崩溃率护栏无异常。
+</span><span id="__span-5-6">
+</span><span id="__span-5-7">决策建议：当前结论属于历史实验离线验证结果。建议不采用全量一刀切方案，启动下一轮线上随机复测实验（原方案 vs 个性化规则方案），验证通过后正式全量固化。
+</span></code></pre></div></td></tr></table></div>
+<h3 id="3_3">3. 团队分阶段落地建议<a class="headerlink" href="#3_3" title="Permanent link">&para;</a></h3>
+<p>如果团队目前主要还在看大盘均值报告，不需要一步到位搭建复杂的机器学习策略平台，可以按三个阶段渐进演化：</p>
+<ol>
+<li><strong>第一阶段（规范分层复盘纪律）</strong>：在现有实验流程里先立规矩——区分“实验前预设假设的分层检验”与“实验后探索性切分”；废除“一个显著一个不显著就算异质性”的错误判读，统一改看子群效应差与前置特征时间边界。</li>
+<li><strong>第二阶段（重点实验引入离线策略树评估）</strong>：针对大盘不显著但高度怀疑正负对冲、或变现与留存护栏冲突的高价值实验，跑通“训练集因果森林探索 → 浅层白盒规则提炼 → 独立验证集核算相对最优全量方案净收益”的标准分析脚本。</li>
+<li><strong>第三阶段（线上复测与规则生命周期治理）</strong>：建立“离线发现 → 线上对照实验复测 → 定期巡检清理失效分支”的闭环，防止客户端和服务端日积月累堆满无人维护的陈旧分群规则。</li>
+</ol>
+<hr />
+<h2 id="_15">九、参考资料<a class="headerlink" href="#_15" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Susan Athey, Guido Imbens. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4941430/">“Recursive Partitioning for Heterogeneous Causal Effects.” PNAS, 2016.</a></li>
+<li>Stefan Wager, Susan Athey. <a href="https://arxiv.org/abs/1510.04342">“Estimation and Inference of Heterogeneous Treatment Effects using Random Forests.” JASA, 2018.</a></li>
+<li>Generalized Random Forests (<code>grf</code>) Documentation. <a href="https://grf-labs.github.io/grf/articles/policy_learning.html">“Policy Learning via Optimal Decision Trees.”</a></li>
+<li>Douglas G. Altman, J. Martin Bland. <a href="https://www.bmj.com/content/326/7382/219">“Interaction Revisited: The Difference Between Two Estimates.” BMJ, 2003.</a></li>
+<li>Microsoft Research ExP. <a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/">“Patterns of Trustworthy Experimentation: During-Experiment Stage.”</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      贾云龙
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/jiayunlong228" target="_blank" rel="noopener" title="GitHub | Jia-Yunlong" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      
+        <script src="../../mkdocs/javascripts/mermaid.js"></script>
+      
+        <script src="../../mkdocs/javascripts/katex.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.7/katex.min.js"></script>
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.7/contrib/auto-render.min.js"></script>
+      
+    
+  </body>
+</html>
