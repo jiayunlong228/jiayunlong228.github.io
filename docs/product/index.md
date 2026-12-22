@@ -9,6 +9,7 @@
 - [如何更快验证 A/B 实验效果（一）：CUPED 理论与应用介绍](cuped-introduction.md)
 - [如何更快验证 A/B 实验效果（二）：序贯检验理论与应用介绍](sequential-testing-introduction.md)
 - [突破 A/B 实验的“平均值陷阱”：异质性分析（HTE）方法与落地思路](hte-introduction.md)
+- [异质性分析进阶：因果树与因果森林如何选特征、做组合](hte-feature-engineering.md)
 - [从 Text2SQL 到取数插件：一次和 AI 能力共同演进的产品实践](data-plugin-journey.md)
 
 ## 会写什么

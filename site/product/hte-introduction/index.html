@@ -18,7 +18,7 @@
         <link rel="prev" href="../sequential-testing-introduction/">
       
       
-        <link rel="next" href="../data-plugin-journey/">
+        <link rel="next" href="../hte-feature-engineering/">
       
       
         
@@ -1001,6 +1001,8 @@
       
         
       
+        
+      
     
     
     
@@ -1822,6 +1824,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hte-feature-engineering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AB实验进阶（四）: 因果树与特征工程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3098,7 +3128,7 @@
 </span><span id="__span-3-4">  ↓
 </span><span id="__span-3-5">在独立验证集和新一轮线上实验中验证这套简单规则
 </span></code></pre></div></td></tr></table></div>
-<p>这样既借用了复杂模型的发现能力，最终落到代码或配置后台里的依然是产品、研发、数分都能一眼看懂的白盒规则。</p>
+<p>这样既借用了复杂模型的发现能力，最终落到代码或配置后台里的依然是产品、研发、数分都能一眼看懂的白盒规则（关于因果树与因果森林具体如何自动组合特征、以及分析师应该提前构造哪些候选特征，可进一步参考下一篇 <a href="../hte-feature-engineering/">《异质性分析进阶：因果树与因果森林如何选特征、做组合》</a>）。</p>
 <hr />
 <h2 id="_4">五、标准分析流程：从离线发现到线上复测的七步闭环<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>把异质性分析放进真实工作流，最核心的设计原则只有一条：<strong>把“找规律的过程”和“验规律的过程”严格拆开。</strong> 完整流程可以分为七步：</p>

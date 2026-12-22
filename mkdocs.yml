@@ -34,6 +34,7 @@ nav:
     - "AB实验进阶（一）: CUPED": product/cuped-introduction.md
     - "AB实验进阶（二）: 序贯检验": product/sequential-testing-introduction.md
     - "AB实验进阶（三）: 异质性分析": product/hte-introduction.md
+    - "AB实验进阶（四）: 因果树与特征工程": product/hte-feature-engineering.md
     - 从 Text2SQL 到取数插件: product/data-plugin-journey.md
   - 编程思想:
     - programming/index.md
